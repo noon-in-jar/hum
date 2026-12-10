@@ -248,6 +248,64 @@ locking or I/O. Use separate instances when drawing from multiple threads.
 Use this generator for deterministic DSP, and use a cryptographic generator
 for security-sensitive randomness.
 
+## Complex Fourier transforms
+
+Include `<hum/dsp/Fft.hpp>` and link `hum::dsp`. Both transforms operate on
+caller-owned spans of `std::complex<double>` in natural order. The forward
+transform uses a negative exponential with no scaling. Pass
+`FourierDirection::inverse` for the positive exponential with division by the
+transform length. Bin zero is DC. For even lengths, bin `N/2` is Nyquist and
+higher bins represent negative frequencies. The APIs expect finite values.
+Results are subject to rounding and intermediate overflow.
+
+- `dft(input, output, direction)` is a quadratic-time reference for any
+  nonzero length. It requires disjoint spans and evaluates trigonometric
+  functions during execution. Use it for small transforms and validation.
+- `FftPlan(size)` requires a nonzero power of two, including 1. Its constructor
+  allocates twiddle factors, bit-reversal indices, and reusable scratch.
+  `transform(input, output, direction)` reuses that storage and runs in
+  O(N log N) time with no allocations or trigonometric calls. Matching or
+  partially overlapping spans are supported because all input is staged
+  before output is written. Give each concurrent transform its own plan.
+  Build and destroy plans on the control path.
+
+Both execution APIs require matching span lengths, and the FFT spans must
+match the plan size. Invalid arguments return `false` before writing output.
+An invalid plan size throws `std::invalid_argument` during construction.
+[Radix-2 FFT and bit reversal](https://www.ti.com/lit/an/sprabb6b/sprabb6b.pdf)
+
+## Band-limited sample-rate conversion
+
+Include `<hum/dsp/Resampler.hpp>` and link `hum::dsp`. Prepare a
+`ResamplerPlan(input_rate, output_rate)` on the control path with positive
+integer rates in hertz and an output-to-input ratio in `[1/16, 16]`. Invalid
+rates or ratios throw `std::invalid_argument`. One plan can process different
+buffer lengths and can be shared across concurrent calls with independent
+buffers.
+
+For `N` input samples, `output_size(N)` returns
+`ceil(N * output_rate / input_rate)` using integer arithmetic, with zero
+for empty input. Both counts are limited to `UINT32_MAX`.
+`process(input, output)` takes finite mono `float` samples and requires a
+disjoint output span of exactly that size. Invalid lengths or overlapping
+buffers return `false` before writing output. Equal rates copy the samples
+exactly.
+
+Output sample `j` is evaluated at input coordinate
+`j * input_rate / output_rate`. Input samples outside the buffer use the
+nearest endpoint sample. Each call starts at time zero. Convert a complete
+buffer per channel, since separate chunks introduce new edges and restart
+the fractional phase. The filter can ring near sharp transitions, and outputs
+are limited to the finite range of `float`.
+
+The plan uses a DC-normalized, Blackman-windowed sinc filter, with cutoff
+at 90% of the lower Nyquist frequency. The support grows as the downsampling
+ratio decreases, from 64 to at most 1024 taps per output sample. The filter
+interpolates between 257 precomputed phase rows. Processing is allocation-free
+and `noexcept`. Frequencies near the cutoff fall in the transition band, and
+stopband attenuation is finite. Prepare and destroy the filter table on the
+control path. [Windowed sinc interpolation](https://dsprelated.com/freebooks/pasp/Windowed_Sinc_Interpolation.html)
+
 ## Test tolerances
 
 Deterministic typed tests exercise `float` and `double`. They compare exact
