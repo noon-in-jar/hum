@@ -10,7 +10,10 @@
 namespace hum::dsp
 {
     /// Return one coefficient of a symmetric Hann window.
-    /// Index zero of a length-one window returns 1. An out-of-range index returns quiet NaN.
+    /// @param index Zero-based coefficient index.
+    /// @param length Number of coefficients in the window.
+    /// @return The coefficient, 1 for the sole sample of a length-one window, or quiet NaN
+    /// if the index is out of range.
     template<std::floating_point T = double>
     [[nodiscard]] T hann_window(std::size_t index, std::size_t length) noexcept
     {
@@ -26,7 +29,10 @@ namespace hum::dsp
     }
 
     /// Return one coefficient of a symmetric Hamming window.
-    /// Index zero of a length-one window returns 1. An out-of-range index returns quiet NaN.
+    /// @param index Zero-based coefficient index.
+    /// @param length Number of coefficients in the window.
+    /// @return The coefficient, 1 for the sole sample of a length-one window, or quiet NaN
+    /// if the index is out of range.
     template<std::floating_point T = double>
     [[nodiscard]] T hamming_window(std::size_t index, std::size_t length) noexcept
     {
@@ -35,7 +41,10 @@ namespace hum::dsp
     }
 
     /// Return one coefficient of a symmetric Blackman window with alpha = 0.16.
-    /// Index zero of a length-one window returns 1. An out-of-range index returns quiet NaN.
+    /// @param index Zero-based coefficient index.
+    /// @param length Number of coefficients in the window.
+    /// @return The coefficient, 1 for the sole sample of a length-one window, or quiet NaN
+    /// if the index is out of range.
     template<std::floating_point T = double>
     [[nodiscard]] T blackman_window(std::size_t index, std::size_t length) noexcept
     {

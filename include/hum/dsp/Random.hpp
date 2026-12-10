@@ -10,15 +10,18 @@ namespace hum::dsp
     {
     public:
         /// Use the seed directly as the initial state. Every seed, including zero, is valid.
+        /// @param seed Initial state.
         explicit constexpr Random(std::uint64_t seed) noexcept : state_(seed) {}
 
         /// Restart the sequence from the supplied seed.
+        /// @param seed Replacement initial state.
         constexpr void reseed(std::uint64_t seed) noexcept
         {
             state_ = seed;
         }
 
-        /// Advance once and return the next 64-bit unsigned integer.
+        /// Advance the generator once.
+        /// @return The next 64-bit unsigned integer.
         [[nodiscard]] constexpr std::uint64_t next_uint64() noexcept
         {
             state_ += std::uint64_t{0x9e3779b97f4a7c15};
@@ -28,7 +31,8 @@ namespace hum::dsp
             return bits ^ (bits >> 31);
         }
 
-        /// Advance once and return an equiprobable grid point in [-1, 1) spaced by 2^-23.
+        /// Advance the generator once.
+        /// @return An equiprobable grid point in [-1, 1) spaced by 2^-23.
         [[nodiscard]] constexpr float next_signed_float() noexcept
         {
             const auto upper_bits = next_uint64() >> 40;

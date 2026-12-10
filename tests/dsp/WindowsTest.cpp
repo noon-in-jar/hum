@@ -23,11 +23,12 @@ namespace
         constexpr long double blackman[] = {0, 0.13L, 0.63L, 1, 0.63L, 0.13L, 0};
         constexpr T tolerance = T{8} * std::numeric_limits<T>::epsilon();
 
+        // EXPECT_NEAR compares as double, which can discard long double precision.
         for (std::size_t i = 0; i < 7; ++i)
         {
-            EXPECT_NEAR(hann_window<T>(i, 7), static_cast<T>(hann[i]), tolerance);
-            EXPECT_NEAR(hamming_window<T>(i, 7), static_cast<T>(hamming[i]), tolerance);
-            EXPECT_NEAR(blackman_window<T>(i, 7), static_cast<T>(blackman[i]), tolerance);
+            EXPECT_LE(std::abs(hann_window<T>(i, 7) - static_cast<T>(hann[i])), tolerance);
+            EXPECT_LE(std::abs(hamming_window<T>(i, 7) - static_cast<T>(hamming[i])), tolerance);
+            EXPECT_LE(std::abs(blackman_window<T>(i, 7) - static_cast<T>(blackman[i])), tolerance);
         }
     }
 

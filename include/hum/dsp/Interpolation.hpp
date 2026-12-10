@@ -10,6 +10,10 @@ namespace hum::dsp
 {
     /// Interpolate between two finite samples. Finite positions clamp to [0, 1].
     /// Any non-finite argument returns quiet NaN.
+    /// @param start Sample at position zero.
+    /// @param end Sample at position one.
+    /// @param position Normalized position between the start and end samples.
+    /// @return Interpolated sample, or quiet NaN for a non-finite argument.
     template<std::floating_point T>
     [[nodiscard]] constexpr T interpolate_linear(T start, T end, T position) noexcept
     {
@@ -26,6 +30,12 @@ namespace hum::dsp
 
     /// Interpolate between two samples with explicit endpoint slopes per unit position.
     /// Finite positions clamp to [0, 1]. Any non-finite argument returns quiet NaN.
+    /// @param start Sample at position zero.
+    /// @param end Sample at position one.
+    /// @param start_slope Derivative at position zero.
+    /// @param end_slope Derivative at position one.
+    /// @param position Normalized position between the start and end samples.
+    /// @return Interpolated sample, or quiet NaN for a non-finite argument.
     template<std::floating_point T>
     [[nodiscard]] constexpr T interpolate_hermite(T start, T end, T start_slope, T end_slope,
                                                   T position) noexcept
@@ -48,6 +58,12 @@ namespace hum::dsp
 
     /// Catmull–Rom interpolation between the middle two of four uniformly spaced samples.
     /// Finite positions clamp to [0, 1]. Any non-finite argument returns quiet NaN.
+    /// @param previous Sample one step before the start.
+    /// @param start Sample at position zero.
+    /// @param end Sample at position one.
+    /// @param next Sample one step after the end.
+    /// @param position Normalized position between the start and end samples.
+    /// @return Interpolated sample, or quiet NaN for a non-finite argument.
     template<std::floating_point T>
     [[nodiscard]] constexpr T interpolate_cubic(T previous, T start, T end, T next,
                                                 T position) noexcept
