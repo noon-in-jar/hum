@@ -1,0 +1,58 @@
+name: Build and test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [debug, release]
+        platform:
+          - { os: linux, arch: x86_64, runner: ubuntu-24.04 }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
+          - { os: macos, arch: x86_64, runner: macos-15-intel }
+          - { os: macos, arch: arm64, runner: macos-15 }
+          - { os: windows, arch: x86_64, runner: windows-2022 }
+          - { os: windows, arch: arm64, runner: windows-11-vs2026-arm }
+    runs-on: ${{ matrix.platform.runner }}
+    env:
+      PRESET: ${{ matrix.platform.os }}-${{ matrix.config }}-${{ matrix.platform.arch }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure
+        run: |
+          generator=()
+          if [[ "$RUNNER_OS" == Windows && "$RUNNER_ARCH" == ARM64 ]]; then
+            generator=(-G "Visual Studio 18 2026")
+          fi
+          cmake --preset "$PRESET" "${generator[@]}" -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build --preset "$PRESET" --parallel 2
+      - name: Test
+        run: ctest --preset "$PRESET"
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    env:
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure
+        run: cmake --preset linux-sanitizers-x86_64 -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build --preset linux-sanitizers-x86_64 --parallel 2
+      - name: Test
+        run: ctest --preset linux-sanitizers-x86_64

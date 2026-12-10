@@ -1,0 +1,297 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "HUM_BUILD_TOOLS": "ON"
+      }
+    },
+    {
+      "name": "windows",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Visual Studio 17 2022",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "macos",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    },
+    {
+      "name": "linux",
+      "hidden": true,
+      "inherits": "base",
+      "generator": "Ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "windows-debug-arm64",
+      "inherits": "windows",
+      "architecture": "ARM64"
+    },
+    {
+      "name": "windows-debug-x86_64",
+      "inherits": "windows",
+      "architecture": "x64"
+    },
+    {
+      "name": "windows-release-arm64",
+      "inherits": "windows",
+      "architecture": "ARM64"
+    },
+    {
+      "name": "windows-release-x86_64",
+      "inherits": "windows",
+      "architecture": "x64"
+    },
+    {
+      "name": "macos-debug-arm64",
+      "inherits": "macos",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_OSX_ARCHITECTURES": "arm64"
+      }
+    },
+    {
+      "name": "macos-debug-x86_64",
+      "inherits": "macos",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_OSX_ARCHITECTURES": "x86_64"
+      }
+    },
+    {
+      "name": "macos-release-arm64",
+      "inherits": "macos",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_OSX_ARCHITECTURES": "arm64"
+      }
+    },
+    {
+      "name": "macos-release-x86_64",
+      "inherits": "macos",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_OSX_ARCHITECTURES": "x86_64"
+      }
+    },
+    {
+      "name": "linux-debug-arm64",
+      "inherits": "linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "HUM_LINUX_TARGET_ARCHITECTURE": "arm64"
+      }
+    },
+    {
+      "name": "linux-debug-x86_64",
+      "inherits": "linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "HUM_LINUX_TARGET_ARCHITECTURE": "x86_64"
+      }
+    },
+    {
+      "name": "linux-sanitizers-x86_64",
+      "inherits": "linux-debug-x86_64",
+      "cacheVariables": {
+        "HUM_ENABLE_SANITIZERS": "ON"
+      }
+    },
+    {
+      "name": "linux-release-arm64",
+      "inherits": "linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HUM_LINUX_TARGET_ARCHITECTURE": "arm64"
+      }
+    },
+    {
+      "name": "linux-release-x86_64",
+      "inherits": "linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HUM_LINUX_TARGET_ARCHITECTURE": "x86_64"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "linux-sanitizers-x86_64",
+      "configurePreset": "linux-sanitizers-x86_64"
+    },
+    {
+      "name": "windows-debug-arm64",
+      "configurePreset": "windows-debug-arm64",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-debug-x86_64",
+      "configurePreset": "windows-debug-x86_64",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-release-arm64",
+      "configurePreset": "windows-release-arm64",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-release-x86_64",
+      "configurePreset": "windows-release-x86_64",
+      "configuration": "Release"
+    },
+    {
+      "name": "macos-debug-arm64",
+      "configurePreset": "macos-debug-arm64",
+      "configuration": "Debug"
+    },
+    {
+      "name": "macos-debug-x86_64",
+      "configurePreset": "macos-debug-x86_64",
+      "configuration": "Debug"
+    },
+    {
+      "name": "macos-release-arm64",
+      "configurePreset": "macos-release-arm64",
+      "configuration": "Release"
+    },
+    {
+      "name": "macos-release-x86_64",
+      "configurePreset": "macos-release-x86_64",
+      "configuration": "Release"
+    },
+    {
+      "name": "linux-debug-arm64",
+      "configurePreset": "linux-debug-arm64",
+      "configuration": "Debug"
+    },
+    {
+      "name": "linux-debug-x86_64",
+      "configurePreset": "linux-debug-x86_64",
+      "configuration": "Debug"
+    },
+    {
+      "name": "linux-release-arm64",
+      "configurePreset": "linux-release-arm64",
+      "configuration": "Release"
+    },
+    {
+      "name": "linux-release-x86_64",
+      "configurePreset": "linux-release-x86_64",
+      "configuration": "Release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "test-output",
+      "hidden": true,
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "linux-sanitizers-x86_64",
+      "configurePreset": "linux-sanitizers-x86_64",
+      "inherits": "test-output"
+    },
+    {
+      "name": "windows-debug-arm64",
+      "configurePreset": "windows-debug-arm64",
+      "configuration": "Debug",
+      "inherits": "test-output"
+    },
+    {
+      "name": "windows-debug-x86_64",
+      "configurePreset": "windows-debug-x86_64",
+      "configuration": "Debug",
+      "inherits": "test-output"
+    },
+    {
+      "name": "windows-release-arm64",
+      "configurePreset": "windows-release-arm64",
+      "configuration": "Release",
+      "inherits": "test-output"
+    },
+    {
+      "name": "windows-release-x86_64",
+      "configurePreset": "windows-release-x86_64",
+      "configuration": "Release",
+      "inherits": "test-output"
+    },
+    {
+      "name": "macos-debug-arm64",
+      "configurePreset": "macos-debug-arm64",
+      "configuration": "Debug",
+      "inherits": "test-output"
+    },
+    {
+      "name": "macos-debug-x86_64",
+      "configurePreset": "macos-debug-x86_64",
+      "configuration": "Debug",
+      "inherits": "test-output"
+    },
+    {
+      "name": "macos-release-arm64",
+      "configurePreset": "macos-release-arm64",
+      "configuration": "Release",
+      "inherits": "test-output"
+    },
+    {
+      "name": "macos-release-x86_64",
+      "configurePreset": "macos-release-x86_64",
+      "configuration": "Release",
+      "inherits": "test-output"
+    },
+    {
+      "name": "linux-debug-arm64",
+      "configurePreset": "linux-debug-arm64",
+      "configuration": "Debug",
+      "inherits": "test-output"
+    },
+    {
+      "name": "linux-debug-x86_64",
+      "configurePreset": "linux-debug-x86_64",
+      "configuration": "Debug",
+      "inherits": "test-output"
+    },
+    {
+      "name": "linux-release-arm64",
+      "configurePreset": "linux-release-arm64",
+      "configuration": "Release",
+      "inherits": "test-output"
+    },
+    {
+      "name": "linux-release-x86_64",
+      "configurePreset": "linux-release-x86_64",
+      "configuration": "Release",
+      "inherits": "test-output"
+    }
+  ]
+}
