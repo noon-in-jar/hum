@@ -172,6 +172,50 @@ that overflow or require runtime standard math.
 | `denormalize_range(t, c, d)` | `c + t * (d - c)`, dimensionless → output units | (1.5, 0, 4) → 6 |
 | `remap_range(x, a, b, c, d)` | Normalize over `[a, b]`, then denormalize over `[c, d]` | (1, 0, 2, 16, 8) → 12 |
 
+## Interpolation
+
+Include `<hum/dsp/Interpolation.hpp>` for scalar interpolation. The position
+is dimensionless, with 0 at the start and 1 at the end. Finite positions outside
+that interval return the nearest endpoint sample exactly. Any non-finite
+argument returns quiet NaN, including samples or slopes outside the selected
+endpoint.
+
+| API | Definition |
+| --- | --- |
+| `interpolate_linear(start, end, position)` | Linear blend of the two endpoint samples |
+| `interpolate_cubic(previous, start, end, next, position)` | Catmull–Rom between the middle two of four uniformly spaced samples, with slopes `(end - previous) / 2` and `(next - start) / 2` |
+| `interpolate_hermite(start, end, start_slope, end_slope, position)` | Cubic Hermite with slopes expressed as sample value per unit change in position |
+
+Callers supply the samples and choose how to extend a buffer at its edges.
+If slopes are measured per unit of time or distance, multiply them by the
+segment duration or width before passing them to Hermite. Cubic and Hermite
+can overshoot the sample range. Extreme finite inputs can overflow in the
+cubic arithmetic. All three functions support C++20 constant evaluation
+when their arithmetic is representable.
+
+## Window coefficients
+
+Include `<hum/dsp/Windows.hpp>` for `hann_window<T>(index, length)`,
+`hamming_window<T>(index, length)`, and `blackman_window<T>(index, length)`.
+Each returns one coefficient of a symmetric window, with `double` as the
+default result type. Indices are zero-based. An empty window has no valid
+indices, and any index at or beyond the length returns quiet NaN. At length
+one the sole coefficient is 1. For lengths of two or more, Hann and Blackman
+have zero endpoints and Hamming has endpoints of 0.08.
+
+For length `N >= 2` and valid index `i`, let `s = sin²(π i / (N - 1))`.
+Hann returns `s`, Hamming returns `0.08 + 0.92s`, and the standard Blackman
+window with alpha 0.16 returns `s(0.36 + 0.64s)`. The functions use symmetric
+sampling with denominator `N - 1`. For a periodic window of length `N`,
+evaluate the first `N` coefficients of a symmetric window of length `N + 1`
+when that length is representable. Coefficients have no gain normalization.
+Very large lengths can lose index resolution at the selected precision.
+
+The interpolators and window functions are allocation-free and `noexcept`.
+Window evaluation for a valid window of length two or more uses one sine call
+per coefficient. Use existing storage to precompute coefficients on the control
+path when processing repeatedly with a fixed window.
+
 ## Test tolerances
 
 Deterministic typed tests exercise `float` and `double`. They compare exact

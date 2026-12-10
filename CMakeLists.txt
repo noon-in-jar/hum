@@ -34,13 +34,25 @@ option(BUILD_TESTING "Build tests" ${PROJECT_IS_TOP_LEVEL})
 option(HUM_BUILD_TOOLS "Build the Hum command-line tools" OFF)
 option(HUM_BUILD_DOCS "Enable Hum documentation targets" OFF)
 option(HUM_INSTALL "Generate Hum install rules" ${PROJECT_IS_TOP_LEVEL})
-option(HUM_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(HUM_ENABLE_SANITIZERS
+	"Enable AddressSanitizer and UndefinedBehaviorSanitizer"
+	OFF
+)
 
 if(HUM_ENABLE_SANITIZERS)
-	if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin)$"
-		OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+	if(NOT
+		CMAKE_SYSTEM_NAME
+		MATCHES
+		"^(Linux|Darwin)$"
+		OR
+		NOT
+		CMAKE_CXX_COMPILER_ID
+		MATCHES
+		"^(GNU|Clang|AppleClang)$"
+	)
 		message(FATAL_ERROR
-			"HUM_ENABLE_SANITIZERS requires GCC or Clang on Linux or macOS")
+			"HUM_ENABLE_SANITIZERS requires GCC or Clang on Linux or macOS"
+		)
 	endif()
 	set(hum_sanitizer_flag -fsanitize=address,undefined)
 endif()
@@ -84,8 +96,12 @@ endfunction()
 
 function(hum_instrument_target target)
 	if(HUM_ENABLE_SANITIZERS)
-		target_compile_options(${target} PRIVATE
-			${hum_sanitizer_flag} -fno-sanitize-recover=all -fno-omit-frame-pointer)
+		target_compile_options(${target}
+			PRIVATE
+				${hum_sanitizer_flag}
+				-fno-sanitize-recover=all
+				-fno-omit-frame-pointer
+		)
 	endif()
 endfunction()
 
@@ -132,8 +148,10 @@ target_sources(hum_dsp
 	FILES
 	include/hum/dsp/Constants.hpp
 	include/hum/dsp/Conversions.hpp
+	include/hum/dsp/Interpolation.hpp
 	include/hum/dsp/Math.hpp
 	include/hum/dsp/Tempo.hpp
+	include/hum/dsp/Windows.hpp
 )
 
 if(HUM_BUILD_TOOLS)
@@ -162,7 +180,9 @@ if(HUM_INSTALL)
 	)
 
 	install(
-		TARGETS hum_core hum_dsp
+		TARGETS
+			hum_core
+			hum_dsp
 		EXPORT HumTargets
 		ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
 		FILE_SET HEADERS
