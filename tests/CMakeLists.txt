@@ -1,40 +1,63 @@
 find_package(GTest CONFIG QUIET)
 
 if(NOT TARGET GTest::gtest_main)
-    include(FetchContent)
+	include(FetchContent)
 
-    set(BUILD_GMOCK OFF)
-    set(INSTALL_GTEST OFF)
-    set(gtest_force_shared_crt ON)
-    FetchContent_Declare(
-        googletest
-        URL https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.17.0
-        URL_HASH SHA256=65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c
-    )
-    FetchContent_MakeAvailable(googletest)
+	set(BUILD_GMOCK OFF)
+	set(INSTALL_GTEST OFF)
+	set(gtest_force_shared_crt ON)
+	FetchContent_Declare(
+		googletest
+		URL
+		https://codeload.github.com/google/googletest/tar.gz/refs/tags/v1.17.0
+		URL_HASH
+		SHA256=65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c
+	)
+	FetchContent_MakeAvailable(googletest)
 endif()
 
 include(GoogleTest)
 
 add_executable(hum_core_tests core/VersionTest.cpp)
 target_link_libraries(hum_core_tests PRIVATE hum_core GTest::gtest_main)
+hum_enable_warnings(hum_core_tests)
 gtest_discover_tests(hum_core_tests)
+
+if(HUM_BUILD_TOOLS)
+	add_test(NAME tools.version COMMAND hum_cli --version)
+	set_tests_properties(tools.version
+		PROPERTIES PASS_REGULAR_EXPRESSION "^[0-9]+\\.[0-9]+\\.[0-9]+"
+	)
+endif()
+
+if(HUM_INSTALL AND NOT CMAKE_CROSSCOMPILING)
+	add_test(
+		NAME package.installed_consumer
+		COMMAND "${CMAKE_COMMAND}" "-Dhum_build=${PROJECT_BINARY_DIR}"
+			"-Dtest_root=${CMAKE_CURRENT_BINARY_DIR}/package-tests/$<CONFIG>"
+			"-Dgenerator=${CMAKE_GENERATOR}"
+			"-Dgenerator_platform=${CMAKE_GENERATOR_PLATFORM}"
+			"-Dgenerator_toolset=${CMAKE_GENERATOR_TOOLSET}"
+			"-Dcompiler=${CMAKE_CXX_COMPILER}"
+			"-Dosx_architectures=${CMAKE_OSX_ARCHITECTURES}" "-Dconfig=$<CONFIG>"
+			"-Dversion=${PROJECT_VERSION}" "-Dctest=${CMAKE_CTEST_COMMAND}" -P
+			"${CMAKE_CURRENT_SOURCE_DIR}/integration/InstalledPackage.cmake"
+	)
+endif()
 
 set(hum_version_scenarios archive)
 if(Git_FOUND)
-    list(APPEND hum_version_scenarios tags refresh worktree)
+	list(APPEND hum_version_scenarios tags refresh worktree)
 endif()
 foreach(scenario IN LISTS hum_version_scenarios)
-    add_test(NAME "version.integration.${scenario}"
-        COMMAND "${CMAKE_COMMAND}"
-            "-Dscenario=${scenario}"
-            "-Dhum_source=${PROJECT_SOURCE_DIR}"
-            "-Dtest_root=${CMAKE_CURRENT_BINARY_DIR}/version-tests/$<CONFIG>/${scenario}"
-            "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}"
-            "-Dgenerator=${CMAKE_GENERATOR}"
-            "-Dgenerator_platform=${CMAKE_GENERATOR_PLATFORM}"
-            "-Dgenerator_toolset=${CMAKE_GENERATOR_TOOLSET}"
-            "-Dconfig=$<CONFIG>"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/VersionDetection.cmake"
-    )
+	add_test(
+		NAME "version.integration.${scenario}"
+		COMMAND "${CMAKE_COMMAND}" "-Dscenario=${scenario}"
+			"-Dhum_source=${PROJECT_SOURCE_DIR}"
+			"-Dtest_root=${CMAKE_CURRENT_BINARY_DIR}/version-tests/$<CONFIG>/${scenario}"
+			"-DGIT_EXECUTABLE=${GIT_EXECUTABLE}" "-Dgenerator=${CMAKE_GENERATOR}"
+			"-Dgenerator_platform=${CMAKE_GENERATOR_PLATFORM}"
+			"-Dgenerator_toolset=${CMAKE_GENERATOR_TOOLSET}" "-Dconfig=$<CONFIG>" -P
+			"${CMAKE_CURRENT_SOURCE_DIR}/integration/VersionDetection.cmake"
+	)
 endforeach()

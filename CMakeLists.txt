@@ -1,56 +1,143 @@
 cmake_minimum_required(VERSION 3.24)
 
 set(HUM_VERSION_OVERRIDE "" CACHE STRING "Explicit Hum semantic version")
-set(HUM_VERSION_COMMIT_OVERRIDE "" CACHE STRING "Full Git hash for an explicit version")
-set(HUM_VERSION_DISTANCE_OVERRIDE "" CACHE STRING "Commit distance for an explicit version")
-option(HUM_VERSION_DIRTY_OVERRIDE "Mark an explicit development version as dirty" OFF)
+set(
+	HUM_VERSION_COMMIT_OVERRIDE
+	""
+	CACHE
+		STRING
+		"Full Git hash for an explicit version"
+)
+set(
+	HUM_VERSION_DISTANCE_OVERRIDE
+	""
+	CACHE
+		STRING
+		"Commit distance for an explicit version"
+)
+option(HUM_VERSION_DIRTY_OVERRIDE
+	"Mark an explicit development version as dirty"
+	OFF
+)
 
 find_package(Git QUIET)
 set(HUM_VERSION_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
-set(HUM_VERSION_HEADER "${CMAKE_CURRENT_BINARY_DIR}/generated/core/VersionConfig.hpp")
+set(HUM_VERSION_HEADER
+	"${CMAKE_CURRENT_BINARY_DIR}/generated/core/VersionConfig.hpp"
+)
 include(cmake/Version.cmake)
 hum_detect_version()
 
 project(Hum VERSION "${HUM_VERSION_NUMERIC}" LANGUAGES CXX)
 
+option(BUILD_TESTING "Build tests" ${PROJECT_IS_TOP_LEVEL})
+option(HUM_BUILD_TOOLS "Build the Hum command-line tools" OFF)
+option(HUM_INSTALL "Generate Hum install rules" ${PROJECT_IS_TOP_LEVEL})
+
 if(DEFINED HUM_LINUX_TARGET_ARCHITECTURE)
-    string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" hum_target_processor)
-    if(hum_target_processor STREQUAL "aarch64")
-        set(hum_target_processor "arm64")
-    elseif(hum_target_processor STREQUAL "amd64")
-        set(hum_target_processor "x86_64")
-    endif()
-    if(NOT hum_target_processor STREQUAL HUM_LINUX_TARGET_ARCHITECTURE)
-        message(FATAL_ERROR
-            "This Linux preset targets ${HUM_LINUX_TARGET_ARCHITECTURE}, but CMake "
-            "reports ${CMAKE_SYSTEM_PROCESSOR}. Use a matching native compiler or "
-            "pass a cross-toolchain file with -DCMAKE_TOOLCHAIN_FILE=...")
-    endif()
+	string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" hum_target_processor)
+	if(hum_target_processor STREQUAL "aarch64")
+		set(hum_target_processor "arm64")
+	elseif(hum_target_processor STREQUAL "amd64")
+		set(hum_target_processor "x86_64")
+	endif()
+	if(NOT hum_target_processor STREQUAL HUM_LINUX_TARGET_ARCHITECTURE)
+		message(FATAL_ERROR
+			"This Linux preset targets ${HUM_LINUX_TARGET_ARCHITECTURE}, but CMake "
+			"reports ${CMAKE_SYSTEM_PROCESSOR}. Use a matching native compiler or "
+			"pass a cross-toolchain file with -DCMAKE_TOOLCHAIN_FILE=..."
+		)
+	endif()
 endif()
 
 add_custom_target(hum_refresh_version
-    COMMAND "${CMAKE_COMMAND}"
-        "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}"
-        "-DHUM_VERSION_SOURCE_DIR=${HUM_VERSION_SOURCE_DIR}"
-        "-DHUM_VERSION_HEADER=${HUM_VERSION_HEADER}"
-        "-DHUM_VERSION_OVERRIDE=${HUM_VERSION_OVERRIDE}"
-        "-DHUM_VERSION_COMMIT_OVERRIDE=${HUM_VERSION_COMMIT_OVERRIDE}"
-        "-DHUM_VERSION_DISTANCE_OVERRIDE=${HUM_VERSION_DISTANCE_OVERRIDE}"
-        "-DHUM_VERSION_DIRTY_OVERRIDE=${HUM_VERSION_DIRTY_OVERRIDE}"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Version.cmake"
-    BYPRODUCTS "${HUM_VERSION_HEADER}"
-    VERBATIM
+	COMMAND "${CMAKE_COMMAND}" "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}"
+		"-DHUM_VERSION_SOURCE_DIR=${HUM_VERSION_SOURCE_DIR}"
+		"-DHUM_VERSION_HEADER=${HUM_VERSION_HEADER}"
+		"-DHUM_VERSION_OVERRIDE=${HUM_VERSION_OVERRIDE}"
+		"-DHUM_VERSION_COMMIT_OVERRIDE=${HUM_VERSION_COMMIT_OVERRIDE}"
+		"-DHUM_VERSION_DISTANCE_OVERRIDE=${HUM_VERSION_DISTANCE_OVERRIDE}"
+		"-DHUM_VERSION_DIRTY_OVERRIDE=${HUM_VERSION_DIRTY_OVERRIDE}" -P
+		"${CMAKE_CURRENT_SOURCE_DIR}/cmake/Version.cmake"
+	BYPRODUCTS "${HUM_VERSION_HEADER}"
+	VERBATIM
 )
 
-add_library(hum_core STATIC src/core/Version.cpp)
+function(hum_enable_warnings target)
+	if(MSVC)
+		target_compile_options(${target} PRIVATE /W4)
+	elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+		target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+	endif()
+endfunction()
+
+add_library(hum_core STATIC)
+add_library(hum::core ALIAS hum_core)
 add_dependencies(hum_core hum_refresh_version)
 target_compile_features(hum_core PUBLIC cxx_std_20)
+set_target_properties(hum_core PROPERTIES CXX_EXTENSIONS OFF EXPORT_NAME core)
+hum_enable_warnings(hum_core)
+target_sources(hum_core
+	PRIVATE src/core/Version.cpp
+	PUBLIC
+	FILE_SET HEADERS
+	BASE_DIRS
+	include
+	FILES
+	include/hum/core/Version.hpp
+)
 target_include_directories(hum_core
-    PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
-    PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated/core"
+	PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated/core"
 )
 
-include(CTest)
+if(HUM_BUILD_TOOLS)
+	add_executable(hum_cli tools/cli/Main.cpp)
+	target_link_libraries(hum_cli PRIVATE hum::core)
+	set_target_properties(hum_cli PROPERTIES OUTPUT_NAME hum CXX_EXTENSIONS OFF)
+	hum_enable_warnings(hum_cli)
+endif()
+
+if(HUM_INSTALL)
+	include(GNUInstallDirs)
+	include(CMakePackageConfigHelpers)
+
+	set(hum_package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/Hum")
+	configure_package_config_file(
+		cmake/HumConfig.cmake.in
+		"${CMAKE_CURRENT_BINARY_DIR}/HumConfig.cmake"
+		INSTALL_DESTINATION
+		"${hum_package_dir}"
+	)
+	write_basic_package_version_file(
+		"${CMAKE_CURRENT_BINARY_DIR}/HumConfigVersion.cmake"
+		COMPATIBILITY
+		ExactVersion
+	)
+
+	install(
+		TARGETS hum_core
+		EXPORT HumTargets
+		ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+		FILE_SET HEADERS
+		DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+	)
+	install(EXPORT HumTargets NAMESPACE hum:: DESTINATION "${hum_package_dir}")
+	install(
+		FILES
+			"${CMAKE_CURRENT_BINARY_DIR}/HumConfig.cmake"
+			"${CMAKE_CURRENT_BINARY_DIR}/HumConfigVersion.cmake"
+		DESTINATION "${hum_package_dir}"
+	)
+	if(HUM_BUILD_TOOLS)
+		install(TARGETS hum_cli RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+	endif()
+endif()
+
+if(PROJECT_IS_TOP_LEVEL)
+	include(CTest)
+elseif(BUILD_TESTING)
+	enable_testing()
+endif()
 if(BUILD_TESTING)
-    add_subdirectory(tests)
+	add_subdirectory(tests)
 endif()

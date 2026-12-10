@@ -2,7 +2,7 @@
 
 Hum is a standalone C++20 audio synthesis and processing library in development. Its planned DSL will describe procedural sounds. Hum is independent of game engines, including Noon Engine.
 
-The `hum_core` target provides a public version API. See the [architecture guide](docs/architecture.md) for module boundaries, public API conventions, and real-time requirements.
+The `hum::core` target provides a public version API. See the [architecture guide](docs/architecture.md) for module boundaries, public API conventions, and real-time requirements.
 
 ## Configure, build, and test
 
@@ -19,7 +19,13 @@ ctest --preset linux-debug-x86_64
 
 Windows presets use Visual Studio 2022 with the C++ tools for the selected target. macOS and Linux presets use Ninja. Linux presets use a native compiler by default. To cross-compile on Linux, pass `-DCMAKE_TOOLCHAIN_FILE=/path/to/toolchain.cmake` and have the toolchain set `CMAKE_SYSTEM_PROCESSOR` to the target architecture. Run test presets on a host that can execute the target binaries.
 
-Add `-DBUILD_TESTING=OFF` when configuring a preset to disable tests.
+GitHub Actions is configured to build and test native x86_64 and arm64 targets on all three platforms in Debug and Release.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `BUILD_TESTING` | On for standalone builds, off by default as a subproject | Builds and registers tests with CTest. |
+| `HUM_BUILD_TOOLS` | On with project presets, off otherwise | Builds the `hum_cli` target, which produces `hum` and supports `hum --version`. |
+| `HUM_INSTALL` | On for standalone builds, off by default as a subproject | Generates install rules for the library, public headers, CMake package, and enabled tools. |
 
 You can also configure, build, and test without presets.
 
@@ -38,6 +44,27 @@ cmake -S . -B build-no-tests -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build-no-tests --config Release
 ```
 
+## Launch the CLI in VS Code
+
+With the CMake Tools extension, select a configure preset for your host and run **CMake: Configure**. In the CMake Tools sidebar, select `hum_cli` as the launch target, then run or debug it. Pass `--version` as a launch argument to print the version.
+
+## Install and consume
+
+```sh
+cmake --install build-no-tests --config Release --prefix /path/to/hum
+```
+
+In the consumer project, point `CMAKE_PREFIX_PATH` at that prefix and link the exported target.
+
+```cmake
+find_package(Hum CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE hum::core)
+```
+
+The export supplies the include path and C++20 requirement. Hum currently ships a static library with no third-party runtime dependencies. Use a package built for your target architecture and a compatible compiler ABI and runtime. Install to relative `GNUInstallDirs` destinations to keep the prefix relocatable. When using `add_subdirectory()`, the same `hum::core` target is available, and existing source builds can still link `hum_core`.
+
+The CMake package accepts exact numeric version requests based on the configure-time snapshot. Configure again after a release tag changes before packaging. The runtime API reports the full build-time version, including any development suffix.
+
 ## Versioning
 
 Tag a clean release commit with a stable SemVer tag such as `git tag -a v0.1.0 -m "Hum 0.1.0"`. A clean checkout at that tag reports `0.1.0`. Lightweight tags work too. CMake selects the reachable valid release tag with the smallest commit distance. If tags tie, it selects the highest version. Invalid tags and prerelease tags are ignored.
@@ -46,7 +73,7 @@ Four commits after `v0.1.0`, a build reports a version such as `0.1.0-dev.4+g8f3
 
 Source archives and builds without Git report `0.0.0-unknown` by default. Pass `-DHUM_VERSION_OVERRIDE=0.1.0` to supply a version and bypass Git detection. Packagers can also supply `HUM_VERSION_COMMIT_OVERRIDE` (full lowercase Git hash), `HUM_VERSION_DISTANCE_OVERRIDE` (requires a commit), and `HUM_VERSION_DIRTY_OVERRIDE=ON` (requires a commit and a version with a SemVer suffix). A plain numeric override declares a release. The short hash is derived from the supplied commit.
 
-Link `hum_core` to use the API. Version strings and hashes are embedded at build time. Their views have static lifetime.
+Version strings and hashes are embedded at build time. Their views have static lifetime.
 
 ```cpp
 #include <hum/core/Version.hpp>

@@ -35,7 +35,9 @@ namespace
             EXPECT_TRUE(remainder.empty());
             EXPECT_FALSE(info.is_dirty);
             if (info.commits_since_tag)
+            {
                 EXPECT_EQ(*info.commits_since_tag, 0u);
+            }
         }
     }
 
