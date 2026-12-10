@@ -25,7 +25,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -35,8 +35,24 @@ jobs:
           if [[ "$RUNNER_OS" == Windows && "$RUNNER_ARCH" == ARM64 ]]; then
             generator=(-G "Visual Studio 18 2026")
           fi
-          cmake --preset "$PRESET" "${generator[@]}" -DHUM_BUILD_TOOLS=ON
+          cmake --preset "$PRESET" "${generator[@]}" -DBUILD_TESTING=ON
       - name: Build
         run: cmake --build --preset "$PRESET" --parallel 2
       - name: Test
         run: ctest --preset "$PRESET"
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    env:
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure
+        run: cmake --preset linux-sanitizers-x86_64 -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build --preset linux-sanitizers-x86_64 --parallel 2
+      - name: Test
+        run: ctest --preset linux-sanitizers-x86_64

@@ -48,7 +48,7 @@ The real-time path forbids heap allocation or deallocation, blocking synchroniza
 
 ## Tests
 
-GoogleTest is available only through the `BUILD_TESTING` branch. CMake prefers a local package and uses a checksum-verified v1.17.0 archive as a fallback. Production targets and public headers must remain independent of GoogleTest.
+GoogleTest is available only through the `BUILD_TESTING` branch. CMake prefers a local v1.17.0 package and uses a checksum-verified archive of that release as a fallback. Production targets and public headers must remain independent of GoogleTest.
 
 Name test files `<Component>Test.cpp` or `<Feature>Test.cpp`. Create `hum_core_tests`, `hum_dsp_tests`, `hum_graph_tests`, `hum_compiler_tests`, or `hum_integration_tests` when each has meaningful cases. Link each executable privately to the public modules it exercises and to `GTest::gtest_main`. Register the executable with `gtest_discover_tests()` for CTest.
 

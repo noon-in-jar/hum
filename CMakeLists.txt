@@ -33,6 +33,16 @@ project(Hum VERSION "${HUM_VERSION_NUMERIC}" LANGUAGES CXX)
 option(BUILD_TESTING "Build tests" ${PROJECT_IS_TOP_LEVEL})
 option(HUM_BUILD_TOOLS "Build the Hum command-line tools" OFF)
 option(HUM_INSTALL "Generate Hum install rules" ${PROJECT_IS_TOP_LEVEL})
+option(HUM_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+
+if(HUM_ENABLE_SANITIZERS)
+	if(NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Darwin)$"
+		OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+		message(FATAL_ERROR
+			"HUM_ENABLE_SANITIZERS requires GCC or Clang on Linux or macOS")
+	endif()
+	set(hum_sanitizer_flag -fsanitize=address,undefined)
+endif()
 
 if(DEFINED HUM_LINUX_TARGET_ARCHITECTURE)
 	string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" hum_target_processor)
@@ -71,12 +81,24 @@ function(hum_enable_warnings target)
 	endif()
 endfunction()
 
+function(hum_instrument_target target)
+	if(HUM_ENABLE_SANITIZERS)
+		target_compile_options(${target} PRIVATE
+			${hum_sanitizer_flag} -fno-sanitize-recover=all -fno-omit-frame-pointer)
+	endif()
+endfunction()
+
 add_library(hum_core STATIC)
 add_library(hum::core ALIAS hum_core)
 add_dependencies(hum_core hum_refresh_version)
 target_compile_features(hum_core PUBLIC cxx_std_20)
 set_target_properties(hum_core PROPERTIES CXX_EXTENSIONS OFF EXPORT_NAME core)
 hum_enable_warnings(hum_core)
+hum_instrument_target(hum_core)
+if(HUM_ENABLE_SANITIZERS)
+	# A static library needs its consumer to link the sanitizer runtimes.
+	target_link_options(hum_core INTERFACE ${hum_sanitizer_flag})
+endif()
 target_sources(hum_core
 	PRIVATE src/core/Version.cpp
 	PUBLIC
@@ -95,6 +117,7 @@ if(HUM_BUILD_TOOLS)
 	target_link_libraries(hum_cli PRIVATE hum::core)
 	set_target_properties(hum_cli PROPERTIES OUTPUT_NAME hum CXX_EXTENSIONS OFF)
 	hum_enable_warnings(hum_cli)
+	hum_instrument_target(hum_cli)
 endif()
 
 if(HUM_INSTALL)

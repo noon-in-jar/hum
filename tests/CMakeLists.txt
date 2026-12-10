@@ -1,4 +1,4 @@
-find_package(GTest CONFIG QUIET)
+find_package(GTest 1.17.0 EXACT CONFIG QUIET)
 
 if(NOT TARGET GTest::gtest_main)
 	include(FetchContent)
@@ -21,12 +21,15 @@ include(GoogleTest)
 add_executable(hum_core_tests core/VersionTest.cpp)
 target_link_libraries(hum_core_tests PRIVATE hum_core GTest::gtest_main)
 hum_enable_warnings(hum_core_tests)
+hum_instrument_target(hum_core_tests)
 gtest_discover_tests(hum_core_tests)
 
 if(HUM_BUILD_TOOLS)
-	add_test(NAME tools.version COMMAND hum_cli --version)
-	set_tests_properties(tools.version
-		PROPERTIES PASS_REGULAR_EXPRESSION "^[0-9]+\\.[0-9]+\\.[0-9]+"
+	add_test(
+		NAME tools.version
+		COMMAND "${CMAKE_COMMAND}" "-Dcli=$<TARGET_FILE:hum_cli>"
+			"-Demulator=$<TARGET_PROPERTY:hum_cli,CROSSCOMPILING_EMULATOR>" -P
+			"${CMAKE_CURRENT_SOURCE_DIR}/integration/CliVersion.cmake"
 	)
 endif()
 

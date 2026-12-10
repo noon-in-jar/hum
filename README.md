@@ -19,13 +19,14 @@ ctest --preset linux-debug-x86_64
 
 Windows presets use Visual Studio 2022 with the C++ tools for the selected target. macOS and Linux presets use Ninja. Linux presets use a native compiler by default. To cross-compile on Linux, pass `-DCMAKE_TOOLCHAIN_FILE=/path/to/toolchain.cmake` and have the toolchain set `CMAKE_SYSTEM_PROCESSOR` to the target architecture. Run test presets on a host that can execute the target binaries.
 
-GitHub Actions is configured to build and test native x86_64 and arm64 targets on all three platforms in Debug and Release.
+GitHub Actions is configured to build and test native x86_64 and arm64 targets on all three platforms in Debug and Release. The suite includes a CLI smoke test that checks that `hum --version` exits successfully and prints one version line. The CLI currently accepts only `--version` and exits with status 1 after printing usage to standard error for other arguments.
 
 | Option | Default | Effect |
 | --- | --- | --- |
 | `BUILD_TESTING` | On for standalone builds, off by default as a subproject | Builds and registers tests with CTest. |
 | `HUM_BUILD_TOOLS` | On with project presets, off otherwise | Builds the `hum_cli` target, which produces `hum` and supports `hum --version`. |
 | `HUM_INSTALL` | On for standalone builds, off by default as a subproject | Generates install rules for the library, public headers, CMake package, and enabled tools. |
+| `HUM_ENABLE_SANITIZERS` | Off | Instruments Hum targets with AddressSanitizer and UndefinedBehaviorSanitizer on Linux and macOS with GCC or Clang. |
 
 You can also configure, build, and test without presets.
 
@@ -35,7 +36,17 @@ cmake --build build --config Debug
 ctest --test-dir build -C Debug --output-on-failure
 ```
 
-CMake uses an installed GoogleTest package if available and otherwise fetches the pinned v1.17.0 release. For offline configuration, point `GTest_DIR` at a local package configuration or set `FETCHCONTENT_SOURCE_DIR_GOOGLETEST` to an unpacked GoogleTest source tree. CTest runs the discovered GoogleTest cases and CMake integration tests. The Git-dependent integration tests use temporary repositories and are registered when Git is available.
+CMake uses an installed GoogleTest 1.17.0 package if available and otherwise fetches its checksum-pinned archive. For offline configuration, point `GTest_DIR` at a local 1.17.0 package configuration or set `FETCHCONTENT_SOURCE_DIR_GOOGLETEST` to an unpacked 1.17.0 source tree. CTest runs the discovered GoogleTest cases and CMake integration tests. The Git-dependent integration tests use temporary repositories and are registered when Git is available.
+
+The Linux x86_64 sanitizer job uses Clang. To run it locally with the same compiler, start with a fresh preset build directory.
+
+```sh
+CXX=clang++ cmake --preset linux-sanitizers-x86_64
+cmake --build --preset linux-sanitizers-x86_64
+ctest --preset linux-sanitizers-x86_64
+```
+
+On macOS, enable `HUM_ENABLE_SANITIZERS` in a separate build directory with a compiler that provides both runtimes. Sanitizer findings are fatal. Sanitizer coverage is limited to code exercised by the tests, and Windows is outside the sanitizer configuration. Consumers of an instrumented static library need a compatible compiler and sanitizer runtimes. Use a standard build for distribution.
 
 To configure and build without GoogleTest:
 

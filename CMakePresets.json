@@ -116,6 +116,13 @@
       }
     },
     {
+      "name": "linux-sanitizers-x86_64",
+      "inherits": "linux-debug-x86_64",
+      "cacheVariables": {
+        "HUM_ENABLE_SANITIZERS": "ON"
+      }
+    },
+    {
       "name": "linux-release-arm64",
       "inherits": "linux",
       "cacheVariables": {
@@ -133,6 +140,10 @@
     }
   ],
   "buildPresets": [
+    {
+      "name": "linux-sanitizers-x86_64",
+      "configurePreset": "linux-sanitizers-x86_64"
+    },
     {
       "name": "windows-debug-arm64",
       "configurePreset": "windows-debug-arm64",
@@ -200,7 +211,15 @@
       "hidden": true,
       "output": {
         "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
       }
+    },
+    {
+      "name": "linux-sanitizers-x86_64",
+      "configurePreset": "linux-sanitizers-x86_64",
+      "inherits": "test-output"
     },
     {
       "name": "windows-debug-arm64",
