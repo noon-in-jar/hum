@@ -1,5 +1,6 @@
 #include <hum/dsp/Windows.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <limits>
@@ -21,7 +22,10 @@ namespace
         constexpr long double hann[] = {0, 0.25L, 0.75L, 1, 0.75L, 0.25L, 0};
         constexpr long double hamming[] = {0.08L, 0.31L, 0.77L, 1, 0.77L, 0.31L, 0.08L};
         constexpr long double blackman[] = {0, 0.13L, 0.63L, 1, 0.63L, 0.13L, 0};
-        constexpr T tolerance = T{8} * std::numeric_limits<T>::epsilon();
+        // Intel macOS can return sine results with errors on the scale of double epsilon
+        // even for long double inputs. Allow for platform math accuracy in these vectors.
+        constexpr T tolerance = T{8} * std::max(std::numeric_limits<T>::epsilon(),
+                                               static_cast<T>(std::numeric_limits<double>::epsilon()));
 
         // EXPECT_NEAR compares as double, which can discard long double precision.
         for (std::size_t i = 0; i < 7; ++i)
