@@ -16,6 +16,7 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - Architecture: architecture.md
+  - Audio core: audio-core.md
   - DSP mathematics: dsp-math.md
   - Time, samples, and tempo: units-and-conversions.md
   - C++ reference: reference/index.html

@@ -18,8 +18,8 @@ endif()
 
 include(GoogleTest)
 
-add_executable(hum_core_tests core/VersionTest.cpp core/TimeTest.cpp)
-foreach(header IN ITEMS Math SampleRate Time)
+add_executable(hum_core_tests core/AudioBufferTest.cpp core/VersionTest.cpp core/TimeTest.cpp)
+foreach(header IN ITEMS AudioBuffer Math ProcessingContext SampleRate Time)
 	set(header_check "${CMAKE_CURRENT_BINARY_DIR}/Core${header}Header.cpp")
 	file(GENERATE OUTPUT "${header_check}" CONTENT "#include <hum/core/${header}.hpp>\n")
 	target_sources(hum_core_tests PRIVATE "${header_check}")
@@ -30,9 +30,9 @@ hum_instrument_target(hum_core_tests)
 gtest_discover_tests(hum_core_tests)
 
 add_executable(hum_dsp_tests dsp/ConstantsTest.cpp dsp/ConversionsTest.cpp dsp/FftTest.cpp
-	dsp/InterpolationTest.cpp dsp/MathTest.cpp dsp/RandomTest.cpp dsp/ResamplerTest.cpp
+	dsp/InterpolationTest.cpp dsp/MathTest.cpp dsp/ProcessorTest.cpp dsp/RandomTest.cpp dsp/ResamplerTest.cpp
 	dsp/TempoTest.cpp dsp/WindowsTest.cpp)
-foreach(header IN ITEMS Conversions Fft Interpolation Math Random Resampler Tempo Windows)
+foreach(header IN ITEMS Conversions Fft Gain Interpolation Math Processor Random Resampler Tempo Windows)
 	set(header_check "${CMAKE_CURRENT_BINARY_DIR}/${header}Header.cpp")
 	file(GENERATE OUTPUT "${header_check}" CONTENT "#include <hum/dsp/${header}.hpp>\n")
 	target_sources(hum_dsp_tests PRIVATE "${header_check}")
@@ -42,6 +42,13 @@ set_target_properties(hum_dsp_tests PROPERTIES CXX_EXTENSIONS OFF)
 hum_enable_warnings(hum_dsp_tests)
 hum_instrument_target(hum_dsp_tests)
 gtest_discover_tests(hum_dsp_tests)
+
+add_executable(hum_realtime_tests realtime/AllocationProbe.cpp realtime/ProcessingAllocationTest.cpp)
+target_link_libraries(hum_realtime_tests PRIVATE hum::dsp GTest::gtest_main)
+set_target_properties(hum_realtime_tests PROPERTIES CXX_EXTENSIONS OFF)
+hum_enable_warnings(hum_realtime_tests)
+hum_instrument_target(hum_realtime_tests)
+gtest_discover_tests(hum_realtime_tests)
 
 if(HUM_BUILD_TOOLS)
 	add_test(

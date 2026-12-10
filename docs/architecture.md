@@ -10,7 +10,7 @@ Hum is a standalone C++20 library for procedural audio synthesis and processing.
 - `tests/<module>/` contains module tests. Cross-module behavior belongs in `tests/integration/`. Test dependencies and registration live in `tests/CMakeLists.txt`.
 - `examples/` demonstrates public APIs. `docs/` contains architecture and technical documentation.
 
-Use `PascalCase.hpp` and `PascalCase.cpp` for class-oriented files. Add module directories and targets as their first implementations arrive. Core exposes build version metadata, generic math, and time and sample conversions. The optional CLI reports the version. DSP exposes [DSP mathematics](dsp-math.md) and [constant-tempo conversions](units-and-conversions.md). Audio abstractions, Graph, and Compiler are planned.
+Use `PascalCase.hpp` and `PascalCase.cpp` for class-oriented files. Add module directories and targets as their first implementations arrive. Core exposes build version metadata, generic math, time and sample conversions, and [audio buffers and processing context](audio-core.md). The optional CLI reports the version. DSP exposes [DSP mathematics](dsp-math.md) and [constant-tempo conversions](units-and-conversions.md). DSP also exposes an in-place processor interface. Graph and Compiler are planned.
 
 ## Module ownership and dependencies
 
