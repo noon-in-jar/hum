@@ -150,6 +150,7 @@ target_sources(hum_dsp
 	include/hum/dsp/Conversions.hpp
 	include/hum/dsp/Interpolation.hpp
 	include/hum/dsp/Math.hpp
+	include/hum/dsp/Random.hpp
 	include/hum/dsp/Tempo.hpp
 	include/hum/dsp/Windows.hpp
 )

@@ -30,8 +30,8 @@ hum_instrument_target(hum_core_tests)
 gtest_discover_tests(hum_core_tests)
 
 add_executable(hum_dsp_tests dsp/ConstantsTest.cpp dsp/ConversionsTest.cpp
-	dsp/InterpolationTest.cpp dsp/MathTest.cpp dsp/TempoTest.cpp dsp/WindowsTest.cpp)
-foreach(header IN ITEMS Conversions Interpolation Math Tempo Windows)
+	dsp/InterpolationTest.cpp dsp/MathTest.cpp dsp/RandomTest.cpp dsp/TempoTest.cpp dsp/WindowsTest.cpp)
+foreach(header IN ITEMS Conversions Interpolation Math Random Tempo Windows)
 	set(header_check "${CMAKE_CURRENT_BINARY_DIR}/${header}Header.cpp")
 	file(GENERATE OUTPUT "${header_check}" CONTENT "#include <hum/dsp/${header}.hpp>\n")
 	target_sources(hum_dsp_tests PRIVATE "${header_check}")

@@ -216,6 +216,38 @@ Window evaluation for a valid window of length two or more uses one sine call
 per coefficient. Use existing storage to precompute coefficients on the control
 path when processing repeatedly with a fixed window.
 
+## Seeded random numbers
+
+Include `<hum/dsp/Random.hpp>` for `hum::dsp::Random`. Construction and
+`reseed(seed)` set the instance state directly from a `std::uint64_t` seed.
+Every seed is valid, including zero. Each draw first increments that state
+modulo 2⁶⁴ and then applies the fixed SplitMix64 output permutation. A seed of
+zero gives `0xe220a8397b1dcdaf` on the first integer draw. The integer sequence
+is platform-independent and has a period of 2⁶⁴ draws.
+[SplitMix64 reference implementation](https://prng.di.unimi.it/splitmix64.c)
+
+```cpp
+#include <hum/dsp/Random.hpp>
+
+hum::dsp::Random noise(42);
+const float sample = noise.next_signed_float();
+const auto word = noise.next_uint64();
+```
+
+`next_uint64()` returns the full output word. `next_signed_float()` uses
+the upper 24 bits of one word, scaled by 2⁻²³ and shifted by −1. On IEEE 754
+binary32 this gives exact, equally spaced values in `[-1, 1)` with equal
+frequencies over the full period. The largest value is `1 - 2⁻²³`, so the
+grid's mean is `-2⁻²⁴`. Mixed integer and float draws consume the same
+sequence. The same seed and call order reproduce the same results.
+
+Each instance owns its state. Copying an instance copies its current sequence
+position. Different seeds select offsets in the same period and can produce
+overlapping sequences. Each draw is allocation-free and `noexcept`, with no
+locking or I/O. Use separate instances when drawing from multiple threads.
+Use this generator for deterministic DSP, and use a cryptographic generator
+for security-sensitive randomness.
+
 ## Test tolerances
 
 Deterministic typed tests exercise `float` and `double`. They compare exact
