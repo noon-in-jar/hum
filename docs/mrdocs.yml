@@ -3,6 +3,11 @@ input:
   - ../include/hum
 includes:
   - ../include
+exclude-symbols:
+  - hum::core::detail
+  - hum::core::detail::*
+  - hum::dsp::detail
+  - hum::dsp::detail::*
 generator: html
 multipage: true
 global-namespace-index: true

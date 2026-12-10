@@ -2,7 +2,7 @@
 
 ## Build and install Hum
 
-Use CMake 3.24 or newer and a C++20 compiler. The commands below build the static Core library and the optional CLI, then install them to a local prefix.
+Use CMake 3.24 or newer and a C++20 compiler. The commands below build the static Core and DSP libraries and the optional CLI, then install them to a local prefix.
 
 ```sh
 cmake -S . -B build/quickstart -DBUILD_TESTING=OFF -DHUM_BUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
@@ -32,6 +32,8 @@ Save the following as `Version.cpp`. The documentation build compiles this same 
 ```
 
 [`hum::core`](reference/hum/core.html) exposes the full version as a string and supplies structured fields for the numeric components and available Git metadata. Both functions can be called concurrently. Returned string views borrow immutable storage that lasts for the life of the program and require no cleanup. The functions perform constant-time reads without allocation, locking, or I/O. Run the example's console output on the control path because stream I/O can block.
+
+For DSP math, link `hum::dsp` and use the headers and examples in [DSP mathematics](dsp-math.md).
 
 ## Run the example in this repository
 

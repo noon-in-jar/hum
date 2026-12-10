@@ -10,11 +10,11 @@ Hum is a standalone C++20 library for procedural audio synthesis and processing.
 - `tests/<module>/` contains module tests. Cross-module behavior belongs in `tests/integration/`. Test dependencies and registration live in `tests/CMakeLists.txt`.
 - `examples/` demonstrates public APIs. `docs/` contains architecture and technical documentation.
 
-Use `PascalCase.hpp` and `PascalCase.cpp` for class-oriented files. Add module directories and targets as their first implementations arrive. Core currently exposes build version metadata, and the optional CLI reports that version. Audio abstractions, DSP, Graph, and Compiler are planned.
+Use `PascalCase.hpp` and `PascalCase.cpp` for class-oriented files. Add module directories and targets as their first implementations arrive. Core exposes build version metadata, generic math, and time and sample conversions. The optional CLI reports the version. DSP exposes [DSP mathematics](dsp-math.md) and [constant-tempo conversions](units-and-conversions.md). Audio abstractions, Graph, and Compiler are planned.
 
 ## Module ownership and dependencies
 
-The table lists permitted direct dependencies. Core is the first implemented target.
+The table lists permitted direct dependencies.
 
 | Module | CMake target | Direct Hum dependencies | Responsibility |
 | --- | --- | --- | --- |
@@ -30,6 +30,8 @@ Declare dependencies per target. Keep the module graph acyclic and library targe
 flowchart LR
     CLI --> Core
     Consumer["C++ consumer"] --> Core["hum::core"]
+    Consumer --> DSP["hum::dsp"]
+    DSP --> Core
 ```
 
 ## Public API and ownership
@@ -58,6 +60,8 @@ $$
 t_n = \frac{n}{f_s}.
 $$
 
+The DSP mathematical APIs follow this split. Validate sample rates and tuning on the control path. Processing can use the stateless, non-throwing conversions and wrapping operations with prepared values. Core also owns sample-rate validation, finite checks, range mapping, and checked sample-count rounding. DSP tempo conversions reuse those Core contracts.
+
 ## Tests
 
 GoogleTest is available only through the `BUILD_TESTING` branch. CMake prefers a local v1.17.0 package and uses a checksum-verified archive of that release as a fallback. Production targets and public headers must remain independent of GoogleTest.
@@ -66,4 +70,4 @@ Name test files `<Component>Test.cpp` or `<Feature>Test.cpp`. Create `hum_core_t
 
 Use `TEST` for independent cases, `TEST_F` for shared fixture state, and `TEST_P` for parameterized inputs. Test public behavior with deterministic inputs and explicit random seeds. Use `EXPECT_FLOAT_EQ`, `EXPECT_DOUBLE_EQ`, or a justified tolerance with `EXPECT_NEAR`. Test execution must be independent of timing, physical audio devices, and network access. Use GoogleMock only when justified.
 
-Core's GoogleTest suite exercises the public version API with its header as the first include. CTest also runs isolated CMake fixtures for Git tag selection, archive overrides, worktrees, shallow history, and build-time refresh. For native builds with install rules enabled, CTest installs Hum, relocates the prefix, and builds and runs a separate consumer linked to `hum::core`. As modules arrive, add public API usage tests and compile each public header in isolation using its target's public usage requirements. Validate dependency direction and public/private separation with compile-only or build-system checks.
+Core's GoogleTest suite exercises the public version API with its header as the first include. CTest also runs isolated CMake fixtures for Git tag selection, archive overrides, worktrees, shallow history, and build-time refresh. For native builds with install rules enabled, CTest installs Hum, relocates the prefix, and builds and runs separate consumers linked to `hum::core` and `hum::dsp`, including time and tempo calls. As modules arrive, add public API usage tests and compile each public header in isolation using its target's public usage requirements. Validate dependency direction and public/private separation with compile-only or build-system checks.

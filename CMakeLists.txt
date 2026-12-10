@@ -107,10 +107,33 @@ target_sources(hum_core
 	BASE_DIRS
 	include
 	FILES
+	include/hum/core/Math.hpp
+	include/hum/core/SampleRate.hpp
+	include/hum/core/Time.hpp
 	include/hum/core/Version.hpp
 )
 target_include_directories(hum_core
 	PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated/core"
+)
+
+add_library(hum_dsp STATIC)
+add_library(hum::dsp ALIAS hum_dsp)
+target_link_libraries(hum_dsp PUBLIC hum::core)
+target_compile_features(hum_dsp PUBLIC cxx_std_20)
+set_target_properties(hum_dsp PROPERTIES CXX_EXTENSIONS OFF EXPORT_NAME dsp)
+hum_enable_warnings(hum_dsp)
+hum_instrument_target(hum_dsp)
+target_sources(hum_dsp
+	PRIVATE src/dsp/Conversions.cpp
+	PUBLIC
+	FILE_SET HEADERS
+	BASE_DIRS
+	include
+	FILES
+	include/hum/dsp/Constants.hpp
+	include/hum/dsp/Conversions.hpp
+	include/hum/dsp/Math.hpp
+	include/hum/dsp/Tempo.hpp
 )
 
 if(HUM_BUILD_TOOLS)
@@ -139,7 +162,7 @@ if(HUM_INSTALL)
 	)
 
 	install(
-		TARGETS hum_core
+		TARGETS hum_core hum_dsp
 		EXPORT HumTargets
 		ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
 		FILE_SET HEADERS

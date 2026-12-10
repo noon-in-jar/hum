@@ -2,7 +2,7 @@
 
 Hum is a standalone C++20 audio synthesis and processing library in development. Its planned DSL will describe procedural sounds. Hum is independent of game engines, including Noon Engine.
 
-The `hum::core` target provides a public version API. See the [architecture guide](docs/architecture.md) for module boundaries, public API conventions, and real-time requirements.
+The `hum::core` target provides a public version API and [time, sample, and generic math utilities](docs/units-and-conversions.md). The `hum::dsp` target provides tempo conversion and [DSP mathematics and unit conversions](docs/dsp-math.md). See the [architecture guide](docs/architecture.md) for module boundaries, public API conventions, and real-time requirements.
 
 [Developer documentation and C++ API reference](https://noon-in-jar.github.io/hum/api/)
 
@@ -72,10 +72,10 @@ In the consumer project, point `CMAKE_PREFIX_PATH` at that prefix and link the e
 
 ```cmake
 find_package(Hum CONFIG REQUIRED)
-target_link_libraries(my_app PRIVATE hum::core)
+target_link_libraries(my_app PRIVATE hum::dsp)
 ```
 
-The export supplies the include path and C++20 requirement. Hum currently ships a static library with no third-party runtime dependencies. Use a package built for your target architecture and a compatible compiler ABI and runtime. Install to relative `GNUInstallDirs` destinations to keep the prefix relocatable. When using `add_subdirectory()`, the same `hum::core` target is available, and existing source builds can still link `hum_core`.
+The export supplies the include path and C++20 requirement. Hum ships static Core and DSP libraries with no third-party runtime dependencies. Link `hum::core` directly for Core-only usage. Use a package built for your target architecture and a compatible compiler ABI and runtime. Install to relative `GNUInstallDirs` destinations to keep the prefix relocatable. When using `add_subdirectory()`, the same `hum::core` and `hum::dsp` targets are available, and existing source builds can still link `hum_core`.
 
 The CMake package accepts exact numeric version requests based on the configure-time snapshot. Configure again after a release tag changes before packaging. The runtime API reports the full build-time version, including any development suffix.
 

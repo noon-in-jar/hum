@@ -11,5 +11,9 @@ find_package(
 add_executable(consumer main.cpp)
 target_link_libraries(consumer PRIVATE hum::core)
 
+add_executable(dsp_consumer dsp.cpp)
+target_link_libraries(dsp_consumer PRIVATE hum::dsp)
+
 enable_testing()
 add_test(NAME consumer COMMAND consumer)
+add_test(NAME dsp_consumer COMMAND dsp_consumer)
