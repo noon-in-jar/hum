@@ -2,6 +2,7 @@
 
 #include <hum/core/AudioBuffer.hpp>
 #include <hum/dsp/Gain.hpp>
+#include <hum/dsp/Oscillator.hpp>
 
 #include <array>
 #include <new>
@@ -74,6 +75,32 @@ namespace
         EXPECT_EQ(allocations, 0u);
         EXPECT_EQ(deallocations, 0u);
         EXPECT_EQ(*buffer.view().sample(1, 6), 0.375f);
+    }
+
+    TEST(ProcessingAllocationTest, OscillatorModulationAndPhaseResetDoNotAllocateOrFree)
+    {
+        AudioBuffer buffer;
+        ASSERT_TRUE(buffer.prepare({}, 4));
+        Oscillator oscillator;
+        Processor& processor = oscillator;
+        ASSERT_TRUE(processor.prepare({8, 4, {}}));
+        constexpr std::array<Sample, 4> resets{-1, 0.25f, -1, -1};
+        const std::array signals{SignalView::scalar(2), SignalView::scalar(0.5f), SignalView::audio(resets, 0)};
+        bool processed = false;
+        std::size_t allocations = 0;
+        std::size_t deallocations = 0;
+        {
+            AllocationProbe probe;
+            processor.reset();
+            processed = processor.process({8, 0, 4}, buffer.view(), signals);
+            allocations = probe.allocations;
+            deallocations = probe.deallocations;
+        }
+
+        EXPECT_TRUE(processed);
+        EXPECT_EQ(allocations, 0u);
+        EXPECT_EQ(deallocations, 0u);
+        EXPECT_EQ(*buffer.view().sample(0, 1), 1.0f);
     }
 
     TEST(ProcessingAllocationTest, DetectsDeliberateProcessorAllocations)

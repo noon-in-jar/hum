@@ -27,6 +27,7 @@ GitHub Actions is configured to build and test native x86_64 and arm64 targets o
 | --- | --- | --- |
 | `BUILD_TESTING` | On for standalone builds, off by default as a subproject | Builds and registers tests with CTest. |
 | `HUM_BUILD_TOOLS` | On with project presets, off otherwise | Builds the `hum_cli` target, which produces `hum` and supports `hum --version`. |
+| `HUM_BUILD_EXAMPLES` | Off | Builds the standalone synthesis playground. |
 | `HUM_BUILD_DOCS` | Off | Enables documentation generation and builds the version example. |
 | `HUM_INSTALL` | On for standalone builds, off by default as a subproject | Generates install rules for the library, public headers, CMake package, and enabled tools. |
 | `HUM_ENABLE_SANITIZERS` | Off | Instruments Hum targets with AddressSanitizer and UndefinedBehaviorSanitizer on Linux and macOS with GCC or Clang. |
@@ -75,7 +76,7 @@ find_package(Hum CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE hum::dsp)
 ```
 
-The export supplies the include path and C++20 requirement. Hum ships static Core and DSP libraries with no third-party runtime dependencies. Link `hum::core` directly for Core-only usage. Use a package built for your target architecture and a compatible compiler ABI and runtime. Install to relative `GNUInstallDirs` destinations to keep the prefix relocatable. When using `add_subdirectory()`, the same `hum::core` and `hum::dsp` targets are available, and existing source builds can still link `hum_core`.
+The export supplies the include path and C++20 requirement. Hum ships static Core, DSP, and I/O libraries with no third-party runtime dependencies. Link `hum::core` directly for Core-only usage. Use a package built for your target architecture and a compatible compiler ABI and runtime. Install to relative `GNUInstallDirs` destinations to keep the prefix relocatable. When using `add_subdirectory()`, the same `hum::core`, `hum::dsp`, and `hum::io` targets are available, and existing source builds can still link `hum_core`.
 
 The CMake package accepts exact numeric version requests based on the configure-time snapshot. Configure again after a release tag changes before packaging. The runtime API reports the full build-time version, including any development suffix.
 
@@ -99,6 +100,10 @@ int main()
     std::cout << "Hum " << version.string << '\n';
 }
 ```
+
+## Synthesis playground
+
+Build the optional programs to render a 440 Hz sine or compare five oscillator shapes as PCM WAV files. [Build and run the synthesis examples](examples/synthesis/README.md)
 
 ## Build and preview the documentation
 

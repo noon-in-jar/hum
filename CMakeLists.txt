@@ -32,6 +32,7 @@ project(Hum VERSION "${HUM_VERSION_NUMERIC}" LANGUAGES CXX)
 
 option(BUILD_TESTING "Build tests" ${PROJECT_IS_TOP_LEVEL})
 option(HUM_BUILD_TOOLS "Build the Hum command-line tools" OFF)
+option(HUM_BUILD_EXAMPLES "Build standalone synthesis examples" OFF)
 option(HUM_BUILD_DOCS "Enable Hum documentation targets" OFF)
 option(HUM_INSTALL "Generate Hum install rules" ${PROJECT_IS_TOP_LEVEL})
 option(HUM_ENABLE_SANITIZERS
@@ -142,7 +143,7 @@ set_target_properties(hum_dsp PROPERTIES CXX_EXTENSIONS OFF EXPORT_NAME dsp)
 hum_enable_warnings(hum_dsp)
 hum_instrument_target(hum_dsp)
 target_sources(hum_dsp
-	PRIVATE src/dsp/Conversions.cpp src/dsp/Fft.cpp src/dsp/Gain.cpp src/dsp/Resampler.cpp
+	PRIVATE src/dsp/Conversions.cpp src/dsp/Fft.cpp src/dsp/Gain.cpp src/dsp/Oscillator.cpp src/dsp/Resampler.cpp
 	PUBLIC
 	FILE_SET HEADERS
 	BASE_DIRS
@@ -154,11 +155,23 @@ target_sources(hum_dsp
 	include/hum/dsp/Gain.hpp
 	include/hum/dsp/Interpolation.hpp
 	include/hum/dsp/Math.hpp
+	include/hum/dsp/Oscillator.hpp
 	include/hum/dsp/Processor.hpp
 	include/hum/dsp/Random.hpp
 	include/hum/dsp/Resampler.hpp
 	include/hum/dsp/Tempo.hpp
 	include/hum/dsp/Windows.hpp
+)
+
+add_library(hum_io STATIC)
+add_library(hum::io ALIAS hum_io)
+target_link_libraries(hum_io PUBLIC hum::core)
+set_target_properties(hum_io PROPERTIES CXX_EXTENSIONS OFF EXPORT_NAME io)
+hum_enable_warnings(hum_io)
+hum_instrument_target(hum_io)
+target_sources(hum_io
+	PRIVATE src/io/WavWriter.cpp
+	PUBLIC FILE_SET HEADERS BASE_DIRS include FILES include/hum/io/WavWriter.hpp
 )
 
 if(HUM_BUILD_TOOLS)
@@ -190,6 +203,7 @@ if(HUM_INSTALL)
 		TARGETS
 			hum_core
 			hum_dsp
+			hum_io
 		EXPORT HumTargets
 		ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
 		FILE_SET HEADERS
@@ -214,6 +228,10 @@ elseif(BUILD_TESTING)
 endif()
 if(BUILD_TESTING)
 	add_subdirectory(tests)
+endif()
+
+if(HUM_BUILD_EXAMPLES)
+	add_subdirectory(examples/synthesis)
 endif()
 
 if(HUM_BUILD_DOCS)

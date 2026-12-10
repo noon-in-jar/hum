@@ -1,1 +1,3 @@
 build/
+# Generated synthesis audio
+*.wav

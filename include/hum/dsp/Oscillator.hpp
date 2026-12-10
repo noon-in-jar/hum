@@ -1,0 +1,91 @@
+#pragma once
+
+#include <hum/dsp/Processor.hpp>
+
+#include <optional>
+#include <span>
+
+namespace hum::dsp
+{
+    /// Double-precision phase in cycles, maintained in [0, 1).
+    class PhaseAccumulator
+    {
+    public:
+        /// Query the current phase.
+        /// @return Normalized phase in [0, 1).
+        [[nodiscard]] double phase() const noexcept;
+
+        /// Set the phase, wrapping finite values modulo one cycle.
+        /// @param cycles Phase in cycles.
+        /// @return True on success. A non-finite value leaves the phase unchanged.
+        [[nodiscard]] bool reset(double cycles = 0.0) noexcept;
+
+        /// Add a signed phase increment and wrap the result.
+        /// @param cycles Increment in cycles in the closed interval [-0.5, 0.5].
+        /// @return True on success. Invalid increments leave the phase unchanged.
+        [[nodiscard]] bool advance(double cycles) noexcept;
+
+    private:
+        double phase_ = 0.0;
+    };
+
+    /// Basic waveform shapes with no band-limiting.
+    enum class Waveform
+    {
+        /// Sine starting at a rising zero crossing.
+        sine,
+        /// Triangle starting at its minimum and peaking at half a cycle.
+        triangle,
+        /// Rising saw starting at its minimum.
+        saw,
+        /// Square with a positive first half and negative second half.
+        square,
+        /// Square-like wave with an adjustable positive duty cycle.
+        pulse
+    };
+
+    /// Stateful oscillator that writes the same waveform to each output channel.
+    /// Each frame evaluates phase after any reset and then advances by frequency / sample rate.
+    class Oscillator final : public Processor
+    {
+    public:
+        /// Select the waveform shape for this instance.
+        /// @param waveform Shape used for all renders.
+        explicit Oscillator(Waveform waveform = Waveform::sine) noexcept;
+
+        /// Validate the shape and prepare the block format, starting at phase zero.
+        /// @param spec Requested sample rate, block capacity, and channel configuration.
+        /// @return True on success. Invalid configuration preserves the previous preparation.
+        [[nodiscard]] bool prepare(core::ProcessingSpec spec) noexcept override;
+
+        /// Reset phase to zero while retaining the prepared format.
+        void reset() noexcept override;
+
+        /// Set the phase for the next frame, between calls to process.
+        /// @param cycles Phase in cycles, wrapped modulo one cycle.
+        /// @return True on success. A non-finite value leaves the phase unchanged.
+        [[nodiscard]] bool reset_phase(double cycles) noexcept;
+
+        /// Query the phase before the next frame.
+        /// @return Normalized phase in [0, 1).
+        [[nodiscard]] double phase() const noexcept;
+
+        /// Discover the frequency, pulse width, and phase reset parameters.
+        /// @return Metadata in the order expected by process.
+        [[nodiscard]] std::span<const ParameterInfo> parameters() const noexcept override;
+
+        /// Render into a prepared block without allocation.
+        /// @param context Timing and length of the block.
+        /// @param block Caller-owned output block, with any previous samples overwritten.
+        /// @param signals Optional frequency in hertz, pulse width, and phase reset in that order.
+        /// Signal storage must be separate from the writable block.
+        /// @return True on success. Rejected blocks leave samples and phase unchanged.
+        [[nodiscard]] bool process(core::ProcessingContext context, core::AudioView block,
+                                   std::span<const SignalView> signals = {}) noexcept override;
+
+    private:
+        Waveform waveform_;
+        PhaseAccumulator phase_;
+        std::optional<core::ProcessingSpec> spec_;
+    };
+}

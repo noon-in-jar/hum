@@ -35,7 +35,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows && "$RUNNER_ARCH" == ARM64 ]]; then
             generator=(-G "Visual Studio 18 2026")
           fi
-          cmake --preset "$PRESET" "${generator[@]}" -DBUILD_TESTING=ON
+          cmake --preset "$PRESET" "${generator[@]}" -DBUILD_TESTING=ON -DHUM_BUILD_EXAMPLES=ON
       - name: Build
         run: cmake --build --preset "$PRESET" --parallel 2
       - name: Test
@@ -51,7 +51,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Configure
-        run: cmake --preset linux-sanitizers-x86_64 -DBUILD_TESTING=ON
+        run: cmake --preset linux-sanitizers-x86_64 -DBUILD_TESTING=ON -DHUM_BUILD_EXAMPLES=ON
       - name: Build
         run: cmake --build --preset linux-sanitizers-x86_64 --parallel 2
       - name: Test

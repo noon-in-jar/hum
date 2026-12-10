@@ -93,6 +93,39 @@ bool render_example()
 }
 ```
 
+## Oscillators
+
+Include `<hum/dsp/Oscillator.hpp>` for `Oscillator` and the standalone
+`PhaseAccumulator`. The accumulator holds double-precision cycles in
+`[0, 1)`. Reset wraps any finite phase modulo one cycle. Advance accepts
+increments in `[-0.5, 0.5]`. Invalid resets or increments leave it unchanged.
+
+Prepare the oscillator with the output format. It overwrites the block and
+writes the same sample to every channel. Successful preparation and
+`reset()` set phase to zero. Call `reset_phase(cycles)` between blocks to set a
+different phase, or use the phase-reset signal for resets within a block.
+
+| Parameter | Default | Behavior |
+| --- | --- | --- |
+| `frequency` | `0 Hz` | Signed frequencies in the closed interval `[-rate/2, rate/2]` advance phase by frequency divided by sample rate after each output frame. Zero holds phase and outputs the value at that phase. |
+| `pulse_width` | `0.5` | Pulse only. Finite values clamp to `[0, 1]`, non-finite values use the default. Width 0 is constant −1 and width 1 is constant +1. |
+| `phase_reset` | `-1` | Values in `[0, 1]` set phase before that frame's output, with 1 equivalent to 0. Other values leave phase unchanged. A held reset applies on every frame it covers. |
+
+All three parameters support scalar, control, and audio rates. The block's
+absolute frame position indexes the signals. Oscillator phase continues from
+the previous block, even when the caller jumps to a new absolute position.
+A non-finite or out-of-range frequency emits zero and skips phase advance
+for that frame. A valid reset still takes effect before that check.
+
+For normalized phase `p`, sine evaluates `sin(2πp)`, triangle evaluates
+`1 - 4 * abs(p - 0.5)`, and rising saw evaluates `2p - 1`. Square is +1
+for `p < 0.5` and −1 otherwise. Pulse uses the same rule with its width
+in place of 0.5. These are basic, unfiltered waveforms. The Nyquist check
+limits the fundamental frequency. Harmonics and abrupt phase resets can
+still alias, and sampled cycle means can depend on phase and frequency.
+There is no DC correction. Floating-point rounding can accumulate over
+long renders, and sufficiently small increments can round to zero.
+
 ## Numerical and real-time checks
 
 `Gain` applies a shared linear multiplier in `[0, 4]`, with a default of 1.
@@ -115,3 +148,41 @@ path and detection of a deliberately allocating processor. The probe
 covers global C++ allocation functions on that thread. Direct C allocator
 calls, custom allocators that bypass those functions, and other threads
 are outside its coverage.
+
+## Exporting PCM WAV
+
+Link `hum::io` and include `<hum/io/WavWriter.hpp>` to export a
+`ConstAudioView` on the control path. The writer emits a 44-byte RIFF/WAVE
+header followed by little-endian signed 16-bit PCM. The view must use the
+mono or stereo layout. Stereo is always left then right, regardless of
+whether the source is planar, interleaved or padded. Empty views produce
+a valid header with an empty data chunk. Sample rates are positive integer
+hertz, with a byte rate that must fit in a 32-bit unsigned field.
+
+Finite samples clamp to `[-1, 1]`. Each is multiplied by 32768 and rounded
+to the nearest integer with ties away from zero. The positive endpoint
+saturates to 32767, the negative endpoint maps to −32768, and silence
+maps to zero. A NaN or infinity rejects the entire export before opening
+the destination. There is no dithering.
+
+The largest allowable data payload is `UINT32_MAX - 36` bytes, rounded
+down to a whole frame. The block alignment is two bytes for mono and four
+for stereo. Call `validate_pcm16_wav` to check the layout, rate and
+frame count before allocating. The writer reports format and size errors,
+non-finite samples, and open, write or close failures through `WavResult`.
+It verifies flushing and closing before returning success. An I/O failure
+may leave a partial file. Successful validation permits replacement of an
+existing file. The writer does not create parent directories or guarantee
+durability after a crash. It borrows the view for the call and expects
+its samples to stay unchanged. Standard-library allocation failures may
+propagate as exceptions. [RIFF/WAVE format details](https://mmsp.ece.mcgill.ca/Documents/AudioFormats/WAVE/WAVE.html)
+
+```cpp
+#include <hum/io/WavWriter.hpp>
+
+bool export_audio(hum::core::ConstAudioView rendered)
+{
+    return hum::io::write_pcm16_wav("render.wav", rendered, 48000)
+        == hum::io::WavResult::success;
+}
+```

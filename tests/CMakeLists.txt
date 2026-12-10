@@ -30,9 +30,9 @@ hum_instrument_target(hum_core_tests)
 gtest_discover_tests(hum_core_tests)
 
 add_executable(hum_dsp_tests dsp/ConstantsTest.cpp dsp/ConversionsTest.cpp dsp/FftTest.cpp
-	dsp/InterpolationTest.cpp dsp/MathTest.cpp dsp/ProcessorTest.cpp dsp/RandomTest.cpp dsp/ResamplerTest.cpp
+	dsp/InterpolationTest.cpp dsp/MathTest.cpp dsp/OscillatorTest.cpp dsp/ProcessorTest.cpp dsp/RandomTest.cpp dsp/ResamplerTest.cpp
 	dsp/TempoTest.cpp dsp/WindowsTest.cpp)
-foreach(header IN ITEMS Conversions Fft Gain Interpolation Math Processor Random Resampler Tempo Windows)
+foreach(header IN ITEMS Conversions Fft Gain Interpolation Math Oscillator Processor Random Resampler Tempo Windows)
 	set(header_check "${CMAKE_CURRENT_BINARY_DIR}/${header}Header.cpp")
 	file(GENERATE OUTPUT "${header_check}" CONTENT "#include <hum/dsp/${header}.hpp>\n")
 	target_sources(hum_dsp_tests PRIVATE "${header_check}")
@@ -49,6 +49,16 @@ set_target_properties(hum_realtime_tests PROPERTIES CXX_EXTENSIONS OFF)
 hum_enable_warnings(hum_realtime_tests)
 hum_instrument_target(hum_realtime_tests)
 gtest_discover_tests(hum_realtime_tests)
+
+add_executable(hum_io_tests io/WavWriterTest.cpp)
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/WavWriterHeader.cpp"
+	CONTENT "#include <hum/io/WavWriter.hpp>\n")
+target_sources(hum_io_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/WavWriterHeader.cpp")
+target_link_libraries(hum_io_tests PRIVATE hum::io GTest::gtest_main)
+set_target_properties(hum_io_tests PROPERTIES CXX_EXTENSIONS OFF)
+hum_enable_warnings(hum_io_tests)
+hum_instrument_target(hum_io_tests)
+gtest_discover_tests(hum_io_tests)
 
 if(HUM_BUILD_TOOLS)
 	add_test(

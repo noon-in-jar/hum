@@ -20,6 +20,7 @@ The table lists permitted direct dependencies.
 | --- | --- | --- | --- |
 | `hum::core` | `hum_core` | None | Samples, formats, owning buffers and views, processing configuration and context, time and sample units, shared types, and error conventions |
 | `hum::dsp` | `hum_dsp` | Core | Oscillators, noise, filters, envelopes, modulation, mixing, effects, and other signal processing primitives |
+| `hum::io` | `hum_io` | Core | Control-path audio file export |
 | `hum::graph` | `hum_graph` | Core, DSP | Nodes, connections, signal and parameter routing, validation, execution planning, and graph processing |
 | `hum::compiler` | `hum_compiler` | Core, Graph | Lexing, parsing, syntax trees, semantic analysis, intermediate representation, diagnostics, and translation to graph descriptions or processing plans |
 | CLI | `hum_cli` | Public Hum modules | Version reporting, with compilation, offline rendering, inspection, validation, and diagnostics planned |
@@ -31,6 +32,8 @@ flowchart LR
     CLI --> Core
     Consumer["C++ consumer"] --> Core["hum::core"]
     Consumer --> DSP["hum::dsp"]
+    Consumer --> IO["hum::io"]
+    IO --> Core
     DSP --> Core
 ```
 
