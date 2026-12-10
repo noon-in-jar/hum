@@ -10,11 +10,11 @@ Hum is a standalone C++20 library for procedural audio synthesis and processing.
 - `tests/<module>/` contains module tests. Cross-module behavior belongs in `tests/integration/`. Test dependencies and registration live in `tests/CMakeLists.txt`.
 - `examples/` demonstrates public APIs. `docs/` contains architecture and technical documentation.
 
-Use `PascalCase.hpp` and `PascalCase.cpp` for class-oriented files. Add module directories and targets as their first implementations arrive. The current checkout contains documentation and the CMake and GoogleTest foundation.
+Use `PascalCase.hpp` and `PascalCase.cpp` for class-oriented files. Add module directories and targets as their first implementations arrive. Core currently exposes build version metadata. Audio abstractions, DSP, Graph, Compiler, and CLI are planned.
 
 ## Module ownership and dependencies
 
-The table lists permitted direct dependencies. Its namespaces and targets are reserved for future implementations.
+The table lists permitted direct dependencies. Core is the first implemented target.
 
 | Module | CMake target | Direct Hum dependencies | Responsibility |
 | --- | --- | --- | --- |
@@ -32,6 +32,14 @@ Public library APIs belong in `hum` and the appropriate module namespace. Each p
 
 Avoid mutable global state, singletons, inheritance, and virtual dispatch unless the API requires them. Prefer deterministic processing for identical inputs, configuration, and seeds within documented numerical guarantees.
 
+## Build version metadata
+
+`cmake/Version.cmake` computes version metadata at configure time and checks it before each Core build. It selects the reachable stable `vMAJOR.MINOR.PATCH` tag with the fewest commits in `tag..HEAD`, breaking ties by highest version. An exact clean tag is a release. Development builds include a Git hash abbreviated to at least seven characters, with commit distance when a release tag is visible. Tracked changes mark the build dirty. Untracked files have no effect. Git worktrees and detached commits are supported. Shallow clones expose only their available history and tags.
+
+Without repository metadata Hum uses an explicit version if supplied, or `0.0.0-unknown`. An explicit version takes precedence over Git, and callers can supply commit, distance, and dirty metadata separately. The [README](../README.md#versioning) documents the override variables, release tagging command, and C++ usage.
+
+CMake's numeric project version reflects the configure-time snapshot. The refreshed version used by `hum::core::version()` and `version_string()` lives in a private generated header in the build tree. The refresh target runs before Core compiles and writes the header only when its contents change. Both API functions read immutable static data in constant time without allocating or calling Git. Consumers can keep returned string views for the lifetime of the program and call the API concurrently.
+
 ## Control and real-time paths
 
 The control path handles allocation and deallocation, DSL compilation, graph construction and validation, resource preparation, configuration changes, file I/O, and error reporting. Validate configuration and prepare processing resources before entering the real-time path. Keep prepared resources alive for the lifetime of processing, and perform their reclamation on the control path.
@@ -46,4 +54,4 @@ Name test files `<Component>Test.cpp` or `<Feature>Test.cpp`. Create `hum_core_t
 
 Use `TEST` for independent cases, `TEST_F` for shared fixture state, and `TEST_P` for parameterized inputs. Test public behavior with deterministic inputs and explicit random seeds. Use `EXPECT_FLOAT_EQ`, `EXPECT_DOUBLE_EQ`, or a justified tolerance with `EXPECT_NEAR`. Test execution must be independent of timing, physical audio devices, and network access. Use GoogleMock only when justified.
 
-As modules arrive, add public API usage tests and compile each public header in isolation using the public target's usage requirements. Validate target dependency direction and public/private header separation with compile-only or build-system checks. There are currently no Hum modules, public headers, or production behaviors to verify.
+Core's GoogleTest suite exercises the public version API with its header as the first include. CTest also runs isolated CMake fixtures for Git tag selection, archive overrides, worktrees, shallow history, and build-time refresh. As modules arrive, add public API usage tests and compile each public header in isolation using its target's public usage requirements. Validate dependency direction and public/private separation with compile-only or build-system checks.

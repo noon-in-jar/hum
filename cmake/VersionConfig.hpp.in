@@ -1,0 +1,19 @@
+#pragma once
+
+#include <hum/core/Version.hpp>
+
+namespace hum::core::detail
+{
+    inline constexpr Version build_version{
+        @HUM_VERSION_MAJOR@u,
+        @HUM_VERSION_MINOR@u,
+        @HUM_VERSION_PATCH@u,
+        "@HUM_VERSION_FULL@",
+        "@HUM_VERSION_COMMIT@",
+        "@HUM_VERSION_SHORT_COMMIT@",
+        @HUM_VERSION_DISTANCE@,
+        @HUM_VERSION_HAS_GIT@,
+        @HUM_VERSION_IS_RELEASE@,
+        @HUM_VERSION_IS_DIRTY@
+    };
+}
