@@ -1,0 +1,46 @@
+site_name: Hum Developer Documentation
+site_url: https://noon-in-jar.github.io/hum/api/
+repo_url: https://github.com/noon-in-jar/hum
+docs_dir: content
+site_dir: pages/api
+theme:
+  name: mkdocs
+  highlightjs: false
+exclude_docs: |
+  /mkdocs.yml
+  /mrdocs.yml
+  /requirements.txt
+  /check_links.py
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Architecture: architecture.md
+  - C++ reference: reference/index.html
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+markdown_extensions:
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.highlight:
+      noclasses: true
+  - pymdownx.snippets:
+      base_path: ['@PROJECT_SOURCE_DIR@']
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js
+  - path: javascripts/mermaid.mjs
+    type: module

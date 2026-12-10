@@ -1,0 +1,9 @@
+# Hum developer documentation
+
+Hum is a standalone C++20 library for procedural audio synthesis and processing. The current public library, `hum::core`, provides build version metadata. The optional CLI reports the same version.
+
+- [Getting started](getting-started.md) covers building Hum, linking it from a CMake project, and running the version example.
+- [C++ API reference](reference/index.html) lists declarations extracted from Hum’s public headers.
+- [Architecture](architecture.md) covers module boundaries, ownership, and audio-thread constraints.
+
+To contribute, read the [architecture and testing conventions](architecture.md#tests), then visit the [issue tracker](https://github.com/noon-in-jar/hum/issues) or [open a pull request](https://github.com/noon-in-jar/hum/pulls).

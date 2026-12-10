@@ -1,0 +1,12 @@
+source-root: ..
+input:
+  - ../include/hum
+includes:
+  - ../include
+generator: html
+multipage: true
+global-namespace-index: true
+warn-if-doc-error: true
+warn-as-error: true
+ignore-failures: false
+ignore-map-errors: false

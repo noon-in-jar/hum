@@ -26,6 +26,12 @@ The table lists permitted direct dependencies. Core is the first implemented tar
 
 Declare dependencies per target. Keep the module graph acyclic and library targets independent of the CLI. DSP can be used without Graph or Compiler, and Graph can execute without Compiler. Keep private headers on private include paths and out of public header includes. Keep audio-device APIs outside synthesis modules and avoid surfacing third-party types through public signatures. Use target-scoped include paths, compile options, and dependency declarations. Specify `cxx_std_20` on Hum library targets when they are introduced.
 
+```mermaid
+flowchart LR
+    CLI --> Core
+    Consumer["C++ consumer"] --> Core["hum::core"]
+```
+
 ## Public API and ownership
 
 Public library APIs belong in `hum` and the appropriate module namespace. Each public header must compile as the first and only include in a translation unit. Use RAII and explicit ownership. For every borrowed view or handle, document which object owns the storage, how long the borrow is valid, and which actions invalidate it. Document thread-safety, mutation, and synchronization expectations for each API.
@@ -36,7 +42,7 @@ Avoid mutable global state, singletons, inheritance, and virtual dispatch unless
 
 `cmake/Version.cmake` computes version metadata at configure time and checks it before each Core build. It selects the reachable stable `vMAJOR.MINOR.PATCH` tag with the fewest commits in `tag..HEAD`, breaking ties by highest version. An exact clean tag is a release. Development builds include a Git hash abbreviated to at least seven characters, with commit distance when a release tag is visible. Tracked changes mark the build dirty. Untracked files have no effect. Git worktrees and detached commits are supported. Shallow clones expose only their available history and tags.
 
-Without repository metadata Hum uses an explicit version if supplied, or `0.0.0-unknown`. An explicit version takes precedence over Git, and callers can supply commit, distance, and dirty metadata separately. The [README](../README.md#versioning) documents the override variables, release tagging command, and C++ usage.
+Without repository metadata Hum uses an explicit version if supplied, or `0.0.0-unknown`. An explicit version takes precedence over Git, and callers can supply commit, distance, and dirty metadata separately. The [README](https://github.com/noon-in-jar/hum#versioning) documents the override variables, release tagging command, and C++ usage.
 
 CMake's numeric project version reflects the configure-time snapshot. The refreshed version used by `hum::core::version()` and `version_string()` lives in a private generated header in the build tree. The refresh target runs before Core compiles and writes the header only when its contents change. Both API functions read immutable static data in constant time without allocating or calling Git. Consumers can keep returned string views for the lifetime of the program and call the API concurrently.
 
@@ -45,6 +51,12 @@ CMake's numeric project version reflects the configure-time snapshot. The refres
 The control path handles allocation and deallocation, DSL compilation, graph construction and validation, resource preparation, configuration changes, file I/O, and error reporting. Validate configuration and prepare processing resources before entering the real-time path. Keep prepared resources alive for the lifetime of processing, and perform their reclamation on the control path.
 
 The real-time path forbids heap allocation or deallocation, blocking synchronization, file or network I/O, exception propagation, DSL parsing or compilation, and unbounded operations. These constraints apply to all calls made from audio processing. Prepare bounded execution plans and storage on the control path, then execute the prepared plans on the real-time path. DSL diagnostics stay on the control path.
+
+For example, at a sample rate of $f_s$ samples per second, sample index $n$ corresponds to elapsed time
+
+$$
+t_n = \frac{n}{f_s}.
+$$
 
 ## Tests
 

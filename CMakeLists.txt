@@ -32,6 +32,7 @@ project(Hum VERSION "${HUM_VERSION_NUMERIC}" LANGUAGES CXX)
 
 option(BUILD_TESTING "Build tests" ${PROJECT_IS_TOP_LEVEL})
 option(HUM_BUILD_TOOLS "Build the Hum command-line tools" OFF)
+option(HUM_BUILD_DOCS "Enable Hum documentation targets" OFF)
 option(HUM_INSTALL "Generate Hum install rules" ${PROJECT_IS_TOP_LEVEL})
 option(HUM_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
@@ -163,4 +164,8 @@ elseif(BUILD_TESTING)
 endif()
 if(BUILD_TESTING)
 	add_subdirectory(tests)
+endif()
+
+if(HUM_BUILD_DOCS)
+	include(cmake/Docs.cmake)
 endif()

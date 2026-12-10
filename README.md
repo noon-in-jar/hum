@@ -4,6 +4,8 @@ Hum is a standalone C++20 audio synthesis and processing library in development.
 
 The `hum::core` target provides a public version API. See the [architecture guide](docs/architecture.md) for module boundaries, public API conventions, and real-time requirements.
 
+[Developer documentation and C++ API reference](https://noon-in-jar.github.io/hum/api/)
+
 ## Configure, build, and test
 
 Use CMake 3.24 or newer and a C++20 compiler.
@@ -25,6 +27,7 @@ GitHub Actions is configured to build and test native x86_64 and arm64 targets o
 | --- | --- | --- |
 | `BUILD_TESTING` | On for standalone builds, off by default as a subproject | Builds and registers tests with CTest. |
 | `HUM_BUILD_TOOLS` | On with project presets, off otherwise | Builds the `hum_cli` target, which produces `hum` and supports `hum --version`. |
+| `HUM_BUILD_DOCS` | Off | Enables documentation generation and builds the version example. |
 | `HUM_INSTALL` | On for standalone builds, off by default as a subproject | Generates install rules for the library, public headers, CMake package, and enabled tools. |
 | `HUM_ENABLE_SANITIZERS` | Off | Instruments Hum targets with AddressSanitizer and UndefinedBehaviorSanitizer on Linux and macOS with GCC or Clang. |
 
@@ -96,3 +99,25 @@ int main()
     std::cout << "Hum " << version.string << '\n';
 }
 ```
+
+## Build and preview the documentation
+
+The documentation build uses Python 3.9 or newer, [Mr.Docs release 2026.9.4](https://github.com/cppalliance/mrdocs/releases/tag/2026.9.4), and the Python tools pinned in `docs/requirements.txt`. Extract the Mr.Docs distribution for your platform and add its `bin` directory to `PATH`. Keep the bundled headers and templates alongside the executable. If needed, pass `-DHUM_MRDOCS_EXECUTABLE=/path/to/bin/mrdocs` to CMake.
+
+Run these commands from the repository root on Linux or macOS with Clang available on `PATH` for header extraction.
+
+```sh
+python3 -m venv build/docs-venv
+. build/docs-venv/bin/activate
+python -m pip install -r docs/requirements.txt
+cmake -S . -B build/docs -DHUM_BUILD_DOCS=ON -DBUILD_TESTING=ON -DPython3_EXECUTABLE="$VIRTUAL_ENV/bin/python"
+cmake --build build/docs --target hum_docs
+ctest --test-dir build/docs -R '^docs[.]version_example$' --output-on-failure
+python -m http.server 8000 --directory build/docs/docs/pages
+```
+
+Open `http://localhost:8000/api/` for the preview. For a multi-config generator, pass `--config Release` to the build and `-C Release` to CTest. On Windows, activate the virtual environment with `build/docs-venv/Scripts/Activate.ps1` in PowerShell and pass its `python.exe` to CMake. Set `BUILD_TESTING=OFF` for a docs-only build without GoogleTest.
+
+`hum_api_docs` generates the public C++ reference alone in `build/docs/docs/reference/`. `hum_docs` also compiles the example, builds MkDocs in strict mode, and checks links and anchors in the rendered site. Mr.Docs extracts from `include/hum/` and emits standalone HTML. MkDocs copies those pages and links to them from the guides. The reference has its own styling and navigation, and MkDocs search covers the guides. MathJax and Mermaid load pinned browser scripts from jsDelivr.
+
+The GitHub Actions workflow validates pull requests and publishes from the default branch. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** and allow the default branch to deploy to the `github-pages` environment. GitHub Pages supplies the `/hum/` project prefix, and the workflow uploads the site inside `api/`.
