@@ -150,6 +150,8 @@ target_sources(hum_dsp
 		src/dsp/Biquad.cpp
 		src/dsp/Convolution.cpp
 		src/dsp/Conversions.cpp
+		src/dsp/Dynamics.cpp
+		src/dsp/Effects.cpp
 		src/dsp/Envelope.cpp
 		src/dsp/Fft.cpp
 		src/dsp/Gain.cpp
@@ -160,6 +162,7 @@ target_sources(hum_dsp
 		src/dsp/Modulation.cpp
 		src/dsp/Oscillator.cpp
 		src/dsp/PhysicalModel.cpp
+		src/dsp/PitchShift.cpp
 		src/dsp/Resampler.cpp
 		src/dsp/SamplePlayback.cpp
 		src/dsp/Spectrum.cpp
@@ -175,6 +178,7 @@ target_sources(hum_dsp
 	include/hum/dsp/Constants.hpp
 	include/hum/dsp/Convolution.hpp
 	include/hum/dsp/Conversions.hpp
+	include/hum/dsp/Effects.hpp
 	include/hum/dsp/Envelope.hpp
 	include/hum/dsp/Fft.hpp
 	include/hum/dsp/Gain.hpp

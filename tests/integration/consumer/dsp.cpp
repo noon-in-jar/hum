@@ -1,6 +1,7 @@
 #include <hum/core/AudioBuffer.hpp>
 #include <hum/dsp/Automation.hpp>
 #include <hum/dsp/Conversions.hpp>
+#include <hum/dsp/Effects.hpp>
 #include <hum/dsp/Envelope.hpp>
 #include <hum/dsp/Fft.hpp>
 #include <hum/dsp/Gain.hpp>
@@ -34,6 +35,7 @@ int main()
     hum::dsp::Oscillator oscillator(hum::dsp::Waveform::square);
     hum::dsp::Envelope envelope({});
     hum::dsp::AmplitudeModulation am(hum::dsp::AmplitudeModulationMode::amplitude);
+    hum::dsp::PitchShift pitch;
     const auto ramp = hum::dsp::Ramp::create(0, 2, 0, 1);
     return gain.process({48000, 0, 1}, block, {&parameter, 1}) && *block.sample(0, 0) == 1.0f
         && oscillator.prepare({48000, 1, {}})
@@ -42,6 +44,8 @@ int main()
         && envelope.process({48000, 0, 1}, block, {&parameter, 1}) && *block.sample(0, 0) == 1.0f
         && am.prepare({48000, 1, {}})
         && am.process({48000, 0, 1}, block, {&parameter, 1}) && *block.sample(0, 0) == 3.0f
+        && pitch.prepare({48000, 1, {}}) && pitch.latency() == 0
+        && pitch.process({48000, 0, 1}, block) && *block.sample(0, 0) == 3.0f
         && ramp && ramp->value_at(1) == 0.5f
         && hum::dsp::midi_note_to_hz(69.0) == 440.0
         && hum::dsp::hz_to_midi_note(880.0f) == 81.0f

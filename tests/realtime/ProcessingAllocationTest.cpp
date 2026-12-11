@@ -3,6 +3,7 @@
 #include <hum/core/AudioBuffer.hpp>
 #include <hum/dsp/Automation.hpp>
 #include <hum/dsp/Envelope.hpp>
+#include <hum/dsp/Effects.hpp>
 #include <hum/dsp/Gain.hpp>
 #include <hum/dsp/Generator.hpp>
 #include <hum/dsp/Lfo.hpp>
@@ -57,6 +58,40 @@ namespace
             }
         }
     };
+
+    TEST(ProcessingAllocationTest, PreparedEffectsDoNotAllocateOrFree)
+    {
+        constexpr AudioChannels stereo{ChannelLayout::stereo, 2};
+        AudioBuffer buffer;
+        ASSERT_TRUE(buffer.prepare(stereo, 512));
+        Delay delay(DelaySettings::chorus());
+        Phaser phaser;
+        Reverb reverb;
+        Dynamics dynamics;
+        Waveshaper shaper;
+        Bitcrusher crusher;
+        PitchShift pitch(1.5, 256);
+        StereoMix mix;
+        for (auto* processor : std::array<Processor*, 8>{
+                 &delay, &phaser, &reverb, &dynamics, &shaper, &crusher, &pitch, &mix})
+        {
+            ASSERT_TRUE(processor->prepare({8000, 512, stereo}));
+            *buffer.view().sample(0, 0) = 1;
+            bool processed = false;
+            std::size_t allocations = 0;
+            std::size_t deallocations = 0;
+            {
+                AllocationProbe probe;
+                processed = processor->process({8000, 0, 512}, buffer.view());
+                processor->reset();
+                allocations = probe.allocations;
+                deallocations = probe.deallocations;
+            }
+            EXPECT_TRUE(processed);
+            EXPECT_EQ(allocations, 0u);
+            EXPECT_EQ(deallocations, 0u);
+        }
+    }
 
     TEST(ProcessingAllocationTest, PreparedGainAndViewsDoNotAllocateOrFree)
     {
