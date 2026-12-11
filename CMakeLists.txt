@@ -155,10 +155,13 @@ target_sources(hum_dsp
 		src/dsp/Gain.cpp
 		src/dsp/Generator.cpp
 		src/dsp/Iir.cpp
+		src/dsp/Instruments.cpp
 		src/dsp/Lfo.cpp
 		src/dsp/Modulation.cpp
 		src/dsp/Oscillator.cpp
+		src/dsp/PhysicalModel.cpp
 		src/dsp/Resampler.cpp
+		src/dsp/SamplePlayback.cpp
 		src/dsp/Spectrum.cpp
 		src/dsp/StateVariableFilter.cpp
 		src/dsp/Wavetable.cpp
@@ -177,14 +180,17 @@ target_sources(hum_dsp
 	include/hum/dsp/Gain.hpp
 	include/hum/dsp/Generator.hpp
 	include/hum/dsp/Iir.hpp
+	include/hum/dsp/Instruments.hpp
 	include/hum/dsp/Interpolation.hpp
 	include/hum/dsp/Lfo.hpp
 	include/hum/dsp/Math.hpp
 	include/hum/dsp/Modulation.hpp
 	include/hum/dsp/Oscillator.hpp
+	include/hum/dsp/PhysicalModel.hpp
 	include/hum/dsp/Processor.hpp
 	include/hum/dsp/Random.hpp
 	include/hum/dsp/Resampler.hpp
+	include/hum/dsp/SamplePlayback.hpp
 	include/hum/dsp/Spectrum.hpp
 	include/hum/dsp/StateVariableFilter.hpp
 	include/hum/dsp/Tempo.hpp

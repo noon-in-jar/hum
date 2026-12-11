@@ -134,6 +134,21 @@ namespace hum::dsp
         return oscillator_info;
     }
 
+    core::Sample Oscillator::next(double hertz, double pulse_width, double phase_offset) noexcept
+    {
+        if (!spec_ || !is_valid_frequency(hertz, FrequencyDomain::signed_nyquist, spec_->sample_rate))
+            return 0.0f;
+        const double width = is_finite(pulse_width) ? std::clamp(pulse_width, 0.0, 1.0) : 0.5;
+        const double increment = hertz / spec_->sample_rate;
+        const double phase = is_finite(phase_offset) && phase_offset != 0.0
+            ? wrap_normalized_phase(phase_.phase() + std::fmod(phase_offset, 1.0)) : phase_.phase();
+        const auto sample = band_limiting_ == BandLimiting::poly_blep
+            ? corrected_sample(waveform_, phase, width, std::abs(increment))
+            : waveform_sample(waveform_, phase, width);
+        static_cast<void>(phase_.advance(increment));
+        return sample;
+    }
+
     bool Oscillator::process(core::ProcessingContext context, core::AudioView block,
                              std::span<const SignalView> signals) noexcept
     {
@@ -159,21 +174,8 @@ namespace hum::dsp
             if (requested_phase >= 0.0 && requested_phase <= 1.0)
                 static_cast<void>(phase_.reset(requested_phase));
 
-            core::Sample sample = 0.0f;
-            const double hz = *frequency.value_at(position);
-            if (is_valid_frequency(hz, FrequencyDomain::signed_nyquist, context.sample_rate))
-            {
-                const double duty = *width.value_at(position);
-                const double pulse_width = is_finite(duty) ? std::clamp(duty, 0.0, 1.0) : 0.5;
-                const double increment = hz / context.sample_rate;
-                const double cycles = *offset.value_at(position);
-                const double phase = is_finite(cycles) && cycles != 0.0
-                    ? wrap_normalized_phase(phase_.phase() + std::fmod(cycles, 1.0)) : phase_.phase();
-                sample = band_limiting_ == BandLimiting::poly_blep
-                    ? corrected_sample(waveform_, phase, pulse_width, std::abs(increment))
-                    : waveform_sample(waveform_, phase, pulse_width);
-                static_cast<void>(phase_.advance(increment));
-            }
+            const auto sample = next(*frequency.value_at(position), *width.value_at(position),
+                                     *offset.value_at(position));
 
             for (std::size_t channel = 0; channel < block.channels().count; ++channel)
                 *block.sample(channel, frame) = sample;

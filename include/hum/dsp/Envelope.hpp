@@ -26,6 +26,9 @@ namespace hum::dsp
         void reset() noexcept override;
         [[nodiscard]] std::span<const ParameterInfo> parameters() const noexcept override;
 
+        /// Render and advance one frame using the same gate semantics as process().
+        [[nodiscard]] core::Sample next(bool gate) noexcept;
+
         /// The optional gate opens at finite values above zero. Transitions precede rendering.
         /// A rising edge attacks from the current level. A falling edge releases AR and ADSR.
         /// Each positive-length stage reaches its target after its duration in frame intervals.

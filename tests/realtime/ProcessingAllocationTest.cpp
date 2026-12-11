@@ -6,7 +6,10 @@
 #include <hum/dsp/Gain.hpp>
 #include <hum/dsp/Generator.hpp>
 #include <hum/dsp/Lfo.hpp>
+#include <hum/dsp/Instruments.hpp>
 #include <hum/dsp/Modulation.hpp>
+#include <hum/dsp/PhysicalModel.hpp>
+#include <hum/dsp/SamplePlayback.hpp>
 #include <hum/dsp/Oscillator.hpp>
 #include <hum/dsp/Convolution.hpp>
 #include <hum/dsp/Iir.hpp>
@@ -256,4 +259,71 @@ namespace
         EXPECT_EQ(allocations, 0u);
         EXPECT_EQ(deallocations, 0u);
     }
+    TEST(ProcessingAllocationTest, PreparedSynthesisVoicesDoNotAllocateOrFree)
+    {
+        constexpr std::array pcm{0.0f, 0.5f, 0.0f, -0.5f};
+        const auto clip = SampleClip::create(48000, pcm);
+        const auto table = BandLimitedWavetable::create(pcm);
+        ASSERT_TRUE(clip);
+        ASSERT_TRUE(table);
+        AdditiveVoice additive;
+        FmVoice fm;
+        SubtractiveVoice subtractive;
+        NoiseVoice noise;
+        SampleVoice sample;
+        GranularVoice granular;
+        PluckedString string;
+        ModalVoice modal;
+        auto oscillator = WavetableOscillator::band_limited(table);
+        AudioBuffer buffer;
+        ASSERT_TRUE(buffer.prepare({}, 16));
+        ASSERT_TRUE(additive.prepare(48000, pcm));
+        const std::array operators{FmOperator{}};
+        ASSERT_TRUE(fm.prepare(48000, operators));
+        ASSERT_TRUE(subtractive.prepare(48000, Waveform::saw, {}, {}));
+        const std::array layers{NoiseLayer{}};
+        ASSERT_TRUE(noise.prepare(48000, layers, {}));
+        ASSERT_TRUE(sample.prepare(48000, clip, 0.75, SampleLoop{0, 4}));
+        ASSERT_TRUE(granular.prepare(48000, clip, {.capacity = 2, .duration = 5, .density = 48000}));
+        ASSERT_TRUE(string.prepare(48000, 440, 0.97));
+        const std::array modes{ResonantMode{}};
+        ASSERT_TRUE(modal.prepare(48000, modes));
+        ASSERT_TRUE(oscillator.prepare({48000, 16, {}}));
+
+        bool plucked = false;
+        bool struck = false;
+        bool processed = false;
+        std::size_t allocations = 0;
+        std::size_t deallocations = 0;
+        {
+            AllocationProbe probe;
+            plucked = string.pluck();
+            struck = modal.strike_noise(7);
+            for (std::size_t i = 0; i < 16; ++i)
+            {
+                *buffer.view().sample(0, i) = additive.next(440) + fm.next(440) + subtractive.next(440, true)
+                    + noise.next(true) + sample.next(true) + granular.next() + string.next() + modal.next();
+            }
+            const std::array signals{SignalView::scalar(660)};
+            processed = oscillator.process({48000, 0, 16}, buffer.view(), signals);
+            additive.reset();
+            fm.reset();
+            subtractive.reset();
+            noise.reset();
+            sample.reset();
+            granular.reset();
+            string.reset();
+            modal.reset();
+            oscillator.reset();
+            allocations = probe.allocations;
+            deallocations = probe.deallocations;
+        }
+
+        EXPECT_TRUE(plucked);
+        EXPECT_TRUE(struck);
+        EXPECT_TRUE(processed);
+        EXPECT_EQ(allocations, 0u);
+        EXPECT_EQ(deallocations, 0u);
+    }
+
 }

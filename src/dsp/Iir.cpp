@@ -1,9 +1,9 @@
 #include <hum/dsp/Iir.hpp>
 
+#include "BiquadStep.hpp"
 #include "ProcessingMath.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
 
 namespace hum::dsp
@@ -52,16 +52,7 @@ namespace hum::dsp
                 {
                     const auto& c = sections_[i];
                     auto& state = states_[channel * sections_.size() + i];
-                    const double output = c.b0 * value + state.first;
-                    state.first = c.b1 * value - c.a1 * output + state.second;
-                    state.second = c.b2 * value - c.a2 * output;
-                    if (!std::isfinite(output) || !std::isfinite(state.first) || !std::isfinite(state.second))
-                    {
-                        state = {};
-                        value = 0;
-                    }
-                    else
-                        value = output;
+                    value = detail::biquad_step(c, value, state.first, state.second);
                 }
                 sample = detail::clean_sample(value);
             }

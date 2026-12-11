@@ -84,6 +84,21 @@ namespace hum::dsp
         settle();
     }
 
+    core::Sample Envelope::next(bool gate) noexcept
+    {
+        if (!spec_)
+            return 0.0f;
+        if (gate && !gate_open_)
+            enter(Stage::attack, settings_.attack, 1.0);
+        else if (!gate && gate_open_ && settings_.mode != EnvelopeMode::ad)
+            enter(Stage::release, settings_.release, 0.0);
+        gate_open_ = gate;
+        settle();
+        const auto sample = static_cast<core::Sample>(level_);
+        advance();
+        return sample;
+    }
+
     bool Envelope::process(core::ProcessingContext context, core::AudioView block,
                            std::span<const SignalView> signals) noexcept
     {
@@ -97,17 +112,9 @@ namespace hum::dsp
         for (std::size_t frame = 0; frame < context.frames; ++frame)
         {
             const auto value = *gate.value_at(context.sample_position + frame);
-            const bool open = core::is_finite(value) && value > 0.0f;
-            if (open && !gate_open_)
-                enter(Stage::attack, settings_.attack, 1.0);
-            else if (!open && gate_open_ && settings_.mode != EnvelopeMode::ad)
-                enter(Stage::release, settings_.release, 0.0);
-            gate_open_ = open;
-            settle();
-
+            const auto sample = next(core::is_finite(value) && value > 0.0f);
             for (std::size_t channel = 0; channel < block.channels().count; ++channel)
-                *block.sample(channel, frame) = static_cast<core::Sample>(level_);
-            advance();
+                *block.sample(channel, frame) = sample;
         }
         return true;
     }

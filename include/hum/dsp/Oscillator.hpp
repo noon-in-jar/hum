@@ -84,6 +84,10 @@ namespace hum::dsp
         /// @return Metadata in the order expected by process.
         [[nodiscard]] std::span<const ParameterInfo> parameters() const noexcept override;
 
+        /// Render and advance one frame. Invalid frequency emits silence and holds phase.
+        [[nodiscard]] core::Sample next(double hertz, double pulse_width = 0.5,
+                                        double phase_offset = 0.0) noexcept;
+
         /// Render into a prepared block without allocation.
         /// @param context Timing and length of the block.
         /// @param block Caller-owned output block, with any previous samples overwritten.

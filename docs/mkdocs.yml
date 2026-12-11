@@ -20,6 +20,7 @@ nav:
   - DSP mathematics: dsp-math.md
   - Envelopes and modulation: envelopes-and-modulation.md
   - Filters and spectral processing: filters-and-spectral-processing.md
+  - Synthesis voices: synthesis-voices.md
   - Time, samples, and tempo: units-and-conversions.md
   - C++ reference: reference/index.html
 
