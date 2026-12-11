@@ -1,6 +1,22 @@
 # Hum DSL source and lexer specification
 
-This draft specifies the source manager and lexer contract for [issue #49](https://github.com/noon-in-jar/hum/issues/49) and the tokenization rules for the [version 0.1 grammar](dsl-grammar.md).
+This document specifies the source manager and lexer contract for [issue #49](https://github.com/noon-in-jar/hum/issues/49) and the tokenization rules for the [version 0.1 grammar](dsl-grammar.md).
+
+## C++ API
+
+Link against `hum::dsl` and include `<hum/dsl/Lexer.hpp>` to tokenize a source registered with `hum::dsl::SourceManager`. The caller supplies the display name and source bytes, including any embedded NULs.
+
+```cpp
+hum::dsl::SourceManager sources;
+const auto id = sources.add_source("example.hum", "let pitch = 440Hz;");
+const auto result = hum::dsl::lex(sources, id);
+```
+
+`lex` returns the complete token stream and structured diagnostics with a `LexDiagnosticKind` and a source span. Use `sources.slice(token.span)` for the raw spelling. For a quantity, `token.numeric_size` partitions that spelling into a numeric prefix and a unit suffix. For a valid string, `token.decoded_string` owns the decoded UTF-8 bytes. Boolean and note spellings are available through the raw span.
+
+IDs are scoped to their issuing manager. The manager owns names and byte buffers, and views from `name`, `bytes`, and `slice` stay valid until it is destroyed. Reversed or out-of-bounds spans and offsets beyond EOF throw `std::out_of_range`. An offset inside a valid multibyte scalar maps to that scalar's column. Coordinate lookup uses a line index and scans the bytes on the selected line up to the requested offset.
+
+Source registration and lexing can allocate and are intended for compilation before audio processing. The API accepts in-memory buffers and produces tokens and lexical diagnostics. Parsing, numeric conversion, unit validation, and diagnostic rendering are separate stages.
 
 ## Sources and spans
 

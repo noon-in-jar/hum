@@ -214,6 +214,28 @@ target_sources(hum_io
 	include/hum/io/WavWriter.hpp
 )
 
+add_library(hum_dsl STATIC)
+add_library(hum::dsl ALIAS hum_dsl)
+target_compile_features(hum_dsl PUBLIC cxx_std_20)
+set_target_properties(hum_dsl PROPERTIES CXX_EXTENSIONS OFF EXPORT_NAME dsl)
+hum_enable_warnings(hum_dsl)
+hum_instrument_target(hum_dsl)
+if(HUM_ENABLE_SANITIZERS)
+	target_link_options(hum_dsl INTERFACE ${hum_sanitizer_flag})
+endif()
+target_sources(hum_dsl
+	PRIVATE
+		src/dsl/Lexer.cpp
+		src/dsl/SourceManager.cpp
+	PUBLIC
+	FILE_SET HEADERS
+	BASE_DIRS
+	include
+	FILES
+	include/hum/dsl/Lexer.hpp
+	include/hum/dsl/SourceManager.hpp
+)
+
 if(HUM_BUILD_TOOLS)
 	add_executable(hum_cli tools/cli/Main.cpp)
 	target_link_libraries(hum_cli PRIVATE hum::core)
@@ -243,6 +265,7 @@ if(HUM_INSTALL)
 		TARGETS
 			hum_core
 			hum_dsp
+			hum_dsl
 			hum_io
 		EXPORT HumTargets
 		ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
