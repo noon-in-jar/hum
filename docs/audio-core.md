@@ -140,6 +140,39 @@ pulse endpoints keep their original behavior. PolyBLEP reduces aliasing.
 Fast modulation of pulse width or frequency and abrupt phase resets can
 still introduce aliased energy.
 
+### Explore ideal waveforms
+
+These curves show the mathematical definitions over a 10 ms window. At
+440 Hz, a sine completes one cycle every 2.27 ms. The square and sawtooth
+curves have ideal discontinuities. The plot uses continuous time and
+illustrates the formulas independently of Hum's sampled, band-limited modes.
+
+<div class="oscillator-plot">
+  <div class="oscillator-controls" hidden>
+    <label for="ideal-wave">Waveform</label>
+    <select id="ideal-wave">
+      <option value="sine">Sine</option>
+      <option value="triangle">Triangle</option>
+      <option value="square">Square</option>
+      <option value="saw">Rising sawtooth</option>
+    </select>
+    <label for="ideal-frequency">Frequency <output id="ideal-frequency-value" for="ideal-frequency">440 Hz</output></label>
+    <input id="ideal-frequency" type="range" min="50" max="1000" step="10" value="440">
+  </div>
+  <svg viewBox="0 0 360 168" width="360" height="168" role="img" aria-labelledby="ideal-plot-title" hidden>
+    <title id="ideal-plot-title">Ideal waveform amplitude versus time in milliseconds</title>
+    <path class="plot-grid" d="M37 18H345 M37 75H345 M37 132H345 M37 18V132 M114 18V132 M191 18V132 M268 18V132 M345 18V132"/>
+    <g text-anchor="end">
+      <text x="30" y="22">+1</text><text x="30" y="79">0</text><text x="30" y="136">−1</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="37" y="146">0</text><text x="191" y="146">5</text><text x="345" y="146">10</text>
+      <text x="191" y="164">Time (ms)</text>
+    </g>
+    <path class="plot-wave"/>
+  </svg>
+</div>
+
 ## Noise, impulse, and constant sources
 
 Include `<hum/dsp/Generator.hpp>` and choose a `GeneratorShape`. The

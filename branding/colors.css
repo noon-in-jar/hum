@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light dark;
+  --hum-bg: light-dark(#F7F9F6, #101216);
+  --hum-surface: light-dark(#FFFFFF, #191D24);
+  --hum-text: light-dark(#101216, #F2F4F7);
+  --hum-muted: light-dark(#505A61, #A1A7B3);
+  --hum-border: light-dark(#D5DBD1, #30343D);
+  --hum-accent: light-dark(#315B12, #B6F36B);
+  --hum-accent-on: light-dark(#FFFFFF, #101216);
+  --hum-wave: light-dark(#175DA9, #7CB7FF);
+  --hum-phase: light-dark(#6542A5, #B39DFF);
+  --hum-font-body: Inter, system-ui, sans-serif;
+  --hum-font-heading: "Space Grotesk", Inter, system-ui, sans-serif;
+  --hum-font-code: "JetBrains Mono", ui-monospace, monospace;
+}
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }

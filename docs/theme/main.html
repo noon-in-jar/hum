@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ (reference.title if reference else page.title) | e }} · {{ config.site_name | e }}</title>
+  {% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url | e }}">{% endif %}
+  <link rel="icon" href="{{ 'branding/logos/hum-app-icon.svg' | url }}" type="image/svg+xml">
+  {% for path in config.extra_css %}<link rel="stylesheet" href="{{ path | url }}">{% endfor %}
+  <script src="{{ 'javascripts/theme.js' | url }}"></script>
+  <script src="{{ 'javascripts/site.js' | url }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#hum-main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="{{ 'index.html' | url }}" aria-label="Hum documentation home">
+        <img class="brand-light" src="{{ 'branding/logos/hum-horizontal-light.svg' | url }}" alt="Hum" width="180" height="52">
+        <img class="brand-dark" src="{{ 'branding/logos/hum-horizontal.svg' | url }}" alt="Hum" width="180" height="52">
+      </a>
+      <nav class="header-links" aria-label="Documentation">
+        <a href="{{ 'getting-started/' | url }}">Guides</a>
+        <a href="{{ 'reference/index.html' | url }}" {% if reference %}aria-current="true"{% endif %}>C++ API</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="search-trigger" data-index="{{ 'search/search_index.json' | url }}" hidden>Search <kbd aria-hidden="true">/</kbd></button>
+        <button type="button" class="theme-toggle" hidden>Theme</button>
+        <a href="{{ config.repo_url | e }}">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <div class="site-layout{% if page and page.is_homepage %} site-home{% endif %}">
+    <aside class="site-sidebar" aria-label="{{ 'API navigation' if reference else 'Guide navigation' }}">
+      <details class="sidebar-menu" open>
+        <summary>{{ 'API navigation' if reference else 'Contents' }}</summary>
+        <nav aria-label="{{ 'C++ API symbols' if reference else 'Documentation contents' }}">
+        {% if reference %}
+          <ul class="navigation reference-navigation">
+          {% for item in reference.navigation recursive %}
+            <li>
+              <a href="{{ item.url | e }}" {% if item.current %}aria-current="page"{% endif %}>{{ item.title | e }}</a>
+              {% if item.children %}<ul>{{ loop(item.children) }}</ul>{% endif %}
+            </li>
+          {% endfor %}
+          </ul>
+        {% else %}
+          <ul class="navigation">
+          {% for item in nav recursive %}
+            <li>
+              {% if item.children %}
+                <span class="nav-group">{{ item.title | e }}</span>
+                <ul>{{ loop(item.children) }}</ul>
+              {% else %}
+                <a href="{{ item.url | url }}" {% if item.active %}aria-current="page"{% endif %}>{{ item.title | e }}</a>
+              {% endif %}
+            </li>
+          {% endfor %}
+          </ul>
+        {% endif %}
+        </nav>
+      </details>
+    </aside>
+    <main id="hum-main" tabindex="-1" class="site-content{% if reference %} reference-content{% endif %}">
+      {% if reference %}
+        <div class="breadcrumbs"><a href="{{ 'index.html' | url }}">Documentation</a><span aria-hidden="true">/</span><a href="{{ 'reference/index.html' | url }}">C++ API reference</a></div>
+        {{ reference.content }}
+        <footer class="reference-credit">Generated with <a href="https://www.mrdocs.com">Mr.Docs</a></footer>
+      {% else %}
+        {{ page.content }}
+      {% endif %}
+    </main>
+    {% if (reference and reference.toc) or (page and not page.is_homepage and page.toc.items) %}
+    <aside class="page-outline">
+      <nav aria-label="On this page">
+        <p>On this page</p>
+        <ul>
+        {% if reference %}
+          {% for heading in reference.toc %}
+          <li class="outline-level-{{ heading.level }}"><a href="{{ heading.url | e }}">{{ heading.title | e }}</a></li>
+          {% endfor %}
+        {% else %}
+          {% for heading in page.toc recursive %}
+          <li><a href="{{ heading.url | e }}">{{ heading.title | e }}</a>
+            {% if heading.children %}<ul>{{ loop(heading.children) }}</ul>{% endif %}
+          </li>
+          {% endfor %}
+        {% endif %}
+        </ul>
+      </nav>
+    </aside>
+    {% endif %}
+  </div>
+  <dialog class="search-dialog" aria-label="Search Hum documentation">
+    <div class="search-heading">
+      <label for="hum-search">Search documentation and C++ symbols</label>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+    <input id="hum-search" type="search" autocomplete="off" autofocus placeholder="Search guides and API">
+    <p class="search-status" role="status"></p>
+    <ol class="search-results"></ol>
+  </dialog>
+  {% if not reference %}
+    {% for script in config.extra_javascript %}{{ script | script_tag }}{% endfor %}
+    {% if page.file.src_uri == "audio-core.md" %}<script src="{{ 'javascripts/oscillator.js' | url }}" defer></script>{% endif %}
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,15 @@
+.highlight { color: var(--hum-text); }
+.highlight .hll { background: light-dark(#E7EFDF, #304026); }
+.highlight :is(.c, .ch, .cm, .c1, .cs, .cpf, .linenos) {
+  color: var(--hum-muted);
+}
+.highlight :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow, .cp) {
+  color: var(--hum-phase);
+}
+.highlight :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss) {
+  color: var(--hum-accent);
+}
+.highlight :is(.m, .mb, .mf, .mh, .mi, .mo, .il, .nf, .nc, .nd, .nb) {
+  color: var(--hum-wave);
+}
+.highlight .err { text-decoration: underline wavy; }

@@ -1,5 +1,7 @@
 # Hum
 
+<img src="branding/logos/hum-horizontal-backed.svg" alt="Hum waveform and wordmark" width="270">
+
 Hum is a standalone C++20 audio synthesis and processing library in development. Its [planned DSL](docs/dsl-grammar.md) will describe procedural sounds. Hum is independent of game engines, including Noon Engine.
 
 The `hum::core` target provides a public version API and [time, sample, and generic math utilities](docs/units-and-conversions.md). The `hum::dsp` target provides tempo conversion and [DSP mathematics and unit conversions](docs/dsp-math.md). See the [architecture guide](docs/architecture.md) for module boundaries, public API conventions, and real-time requirements.
@@ -123,6 +125,6 @@ python -m http.server 8000 --directory build/docs/docs/pages
 
 Open `http://localhost:8000/api/` for the preview. For a multi-config generator, pass `--config Release` to the build and `-C Release` to CTest. On Windows, activate the virtual environment with `build/docs-venv/Scripts/Activate.ps1` in PowerShell and pass its `python.exe` to CMake. Set `BUILD_TESTING=OFF` for a docs-only build without GoogleTest.
 
-`hum_api_docs` generates the public C++ reference alone in `build/docs/docs/reference/`. `hum_docs` also compiles the example, builds MkDocs in strict mode, and checks links and anchors in the rendered site. Mr.Docs extracts from `include/hum/` and emits standalone HTML. MkDocs copies those pages and links to them from the guides. The reference keeps its Mr.Docs styling and includes links to the documentation home, the API index, and the Core, DSP, and I/O namespaces. MkDocs search covers the guides. MathJax and Mermaid load pinned browser scripts from jsDelivr.
+`hum_api_docs` generates the public C++ reference alone in `build/docs/docs/reference/`. `hum_docs` also compiles the example, builds MkDocs in strict mode, and checks links and anchors in the rendered site. Mr.Docs extracts declarations from `include/hum/`. A MkDocs build hook renders those generated pages in the shared documentation theme, builds the reference navigation, and adds generated symbols to the guide search index. MathJax and Mermaid load pinned browser scripts from jsDelivr.
 
 The GitHub Actions workflow validates pull requests and publishes from the default branch. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** and allow the default branch to deploy to the `github-pages` environment. GitHub Pages supplies the `/hum/` project prefix, and the workflow uploads the site inside `api/`.

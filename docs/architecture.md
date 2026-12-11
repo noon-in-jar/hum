@@ -74,3 +74,17 @@ Name test files `<Component>Test.cpp` or `<Feature>Test.cpp`. Create `hum_core_t
 Use `TEST` for independent cases, `TEST_F` for shared fixture state, and `TEST_P` for parameterized inputs. Test public behavior with deterministic inputs and explicit random seeds. Use `EXPECT_FLOAT_EQ`, `EXPECT_DOUBLE_EQ`, or a justified tolerance with `EXPECT_NEAR`. Test execution must be independent of timing, physical audio devices, and network access. Use GoogleMock only when justified.
 
 Core's GoogleTest suite exercises the public version API with its header as the first include. CTest also runs isolated CMake fixtures for Git tag selection, archive overrides, worktrees, shallow history, and build-time refresh. For native builds with install rules enabled, CTest installs Hum, relocates the prefix, and builds and runs separate consumers linked to `hum::core` and `hum::dsp`, including time and tempo calls. As modules arrive, add public API usage tests and compile each public header in isolation using its target's public usage requirements. Validate dependency direction and public/private separation with compile-only or build-system checks.
+
+## C++ reference authoring
+
+Document public declarations in their headers using the existing Doxygen
+comments. Mr.Docs extracts the declaration, owning header, overloads, and
+cross-references. Describe semantics and observable behavior in the comment.
+For each applicable parameter and return value, give its meaning, units,
+valid range, and behavior on invalid input. Record preconditions, errors, and
+numerical edge cases where callers need them.
+
+Include formulas, time and space complexity, and threading or real-time
+guarantees where the implementation supports those contracts. State version or
+stability guarantees when established. Link related symbols and prefer examples
+that can be compiled with the existing example or test targets.

@@ -18,6 +18,9 @@ set(hum_docs_content "${hum_docs_build}/content")
 set(hum_docs_site "${hum_docs_build}/pages/api")
 configure_file("${hum_docs_source}/mkdocs.yml" "${hum_docs_build}/mkdocs.yml" @ONLY)
 
+configure_file("${hum_docs_source}/add_reference_navigation.py"
+	"${hum_docs_build}/add_reference_navigation.py" COPYONLY)
+
 add_custom_target(hum_api_docs
 	COMMAND "${CMAKE_COMMAND}" -E rm -rf "${hum_docs_reference}"
 	COMMAND "${HUM_MRDOCS_EXECUTABLE}" "${hum_docs_source}/mrdocs.yml"
@@ -38,8 +41,17 @@ add_custom_target(hum_docs
 	COMMAND "${CMAKE_COMMAND}" -E rm -rf "${hum_docs_content}"
 	COMMAND "${CMAKE_COMMAND}" -E copy_directory "${hum_docs_source}" "${hum_docs_content}"
 	COMMAND "${CMAKE_COMMAND}" -E copy_directory "${hum_docs_reference}" "${hum_docs_content}/reference"
-	COMMAND "${Python3_EXECUTABLE}" "${hum_docs_source}/add_reference_navigation.py"
-		"${hum_docs_content}/reference"
+	COMMAND "${CMAKE_COMMAND}" -E make_directory "${hum_docs_content}/branding/logos"
+	COMMAND "${CMAKE_COMMAND}" -E copy
+		"${PROJECT_SOURCE_DIR}/branding/logos/hum-horizontal.svg"
+		"${PROJECT_SOURCE_DIR}/branding/logos/hum-horizontal-light.svg"
+		"${PROJECT_SOURCE_DIR}/branding/logos/hum-app-icon.svg"
+		"${hum_docs_content}/branding/logos"
+	COMMAND "${CMAKE_COMMAND}" -E copy_directory "${PROJECT_SOURCE_DIR}/branding/icons" "${hum_docs_content}/branding/icons"
+	COMMAND "${CMAKE_COMMAND}" -E copy
+		"${PROJECT_SOURCE_DIR}/branding/colors.css"
+		"${PROJECT_SOURCE_DIR}/branding/waveform-grid.svg"
+		"${hum_docs_content}/branding"
 	COMMAND "${Python3_EXECUTABLE}" -m mkdocs build --strict --config-file "${hum_docs_build}/mkdocs.yml"
 	COMMAND "${Python3_EXECUTABLE}" "${hum_docs_source}/check_links.py" "${hum_docs_site}"
 		https://noon-in-jar.github.io/hum/api/

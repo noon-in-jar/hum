@@ -1,17 +1,57 @@
-# Hum developer documentation
+<div id="hum-developer-documentation" class="home-hero" markdown="1">
 
-Hum is a standalone C++20 library for procedural audio synthesis and processing. `hum::core` provides build version metadata. `hum::dsp` provides DSP mathematics and unit conversions. The optional CLI reports the same version.
+# Sound is programmable.
 
-- [Getting started](getting-started.md) covers building Hum, linking it from a CMake project, and running the version example.
-- [C++ API reference](reference/index.html) lists declarations extracted from Hum’s public headers.
-- [Audio core](audio-core.md) documents buffers, signal rates, and block processing.
-- [DSP mathematics](dsp-math.md) documents conversions, phase wrapping, range mapping, and their numerical contracts.
-- [Envelopes and modulation](envelopes-and-modulation.md) covers sample-accurate gates, automation, and modulation routing.
-- [Filters and spectral processing](filters-and-spectral-processing.md) covers biquads, modulation, FIR, convolution, EQ, and spectrum analysis.
-- [Audio effects and stereo processing](effects.md) covers delay, reverb, dynamics, nonlinear effects, pitch shifting, and stereo mixing.
-- [Synthesis voices](synthesis-voices.md) covers oscillator instruments, wavetable and granular synthesis, physical models, sample playback, and noise.
-- [Time, samples, and musical tempo](units-and-conversions.md) covers Core time conversion, checked sample counts, rounding, and constant tempo.
-- [DSL grammar](dsl-grammar.md), [types and rates](dsl-types.md), [source and lexer](dsl-lexer.md), and [state and execution](dsl-execution.md) specify the planned Hum language.
-- [Architecture](architecture.md) covers module boundaries, ownership, and audio-thread constraints.
+Hum is a standalone C++20 library for procedural audio synthesis and processing.
+Build it into a CMake project or browse the declarations generated from its public headers.
 
-To contribute, read the [architecture and testing conventions](architecture.md#tests), then visit the [issue tracker](https://github.com/noon-in-jar/hum/issues) or [open a pull request](https://github.com/noon-in-jar/hum/pulls).
+<div class="hero-actions">
+  <a href="getting-started/">Get started</a>
+  <a href="reference/index.html">Browse the C++ API</a>
+</div>
+
+<div>
+  <img class="hero-waveform" src="branding/waveform-grid.svg" alt="" width="960" height="170">
+</div>
+
+</div>
+
+<div class="home-grid" markdown="1">
+
+<div markdown="1">
+<span class="module-icon module-core" aria-hidden="true"></span>
+
+## [Audio core](audio-core.md)
+
+Buffers, signal rates, and block processing. See also [time, samples, and tempo](units-and-conversions.md).
+
+</div>
+
+<div markdown="1">
+<span class="module-icon module-dsp" aria-hidden="true"></span>
+
+## [DSP handbook](dsp-math.md)
+
+DSP mathematics, [envelopes and modulation](envelopes-and-modulation.md), [filters](filters-and-spectral-processing.md), [effects](effects.md), and [synthesis voices](synthesis-voices.md).
+
+</div>
+
+<div markdown="1">
+<span class="module-icon module-language" aria-hidden="true"></span>
+
+## [Hum language](dsl-grammar.md)
+
+Read the draft grammar, [types and rates](dsl-types.md), and [execution model](dsl-execution.md). The [source and lexer guide](dsl-lexer.md) documents the implemented lexer.
+
+</div>
+
+<div markdown="1">
+<span class="module-icon module-graph" aria-hidden="true"></span>
+
+## [Internals](architecture.md)
+
+Module boundaries, ownership, real-time constraints, and [testing conventions](architecture.md#tests).
+
+</div>
+
+</div>

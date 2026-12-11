@@ -1,35 +1,47 @@
-site_name: Hum Developer Documentation
+site_name: Hum Documentation
 site_url: https://noon-in-jar.github.io/hum/api/
 repo_url: https://github.com/noon-in-jar/hum
 docs_dir: content
 site_dir: pages/api
 theme:
-  name: mkdocs
-  highlightjs: false
+  name: null
+  custom_dir: '@PROJECT_SOURCE_DIR@/docs/theme'
+  search_index_only: true
+hooks:
+  - add_reference_navigation.py
+plugins:
+  - search
+extra_css:
+  - branding/colors.css
+  - stylesheets/hum.css
+  - stylesheets/syntax.css
 exclude_docs: |
   /mkdocs.yml
   /mrdocs.yml
   /requirements.txt
   /check_links.py
   /add_reference_navigation.py
+  /theme/
 
 nav:
   - Home: index.md
   - Getting started: getting-started.md
-  - Architecture: architecture.md
-  - Hum DSL:
+  - Guides:
+      - Audio core: audio-core.md
+      - Time, samples, and tempo: units-and-conversions.md
+  - Hum language:
       - Grammar: dsl-grammar.md
       - Types and rates: dsl-types.md
       - State and execution: dsl-execution.md
       - Source and lexer: dsl-lexer.md
-  - Audio core: audio-core.md
-  - DSP mathematics: dsp-math.md
-  - Envelopes and modulation: envelopes-and-modulation.md
-  - Filters and spectral processing: filters-and-spectral-processing.md
-  - Audio effects and stereo processing: effects.md
-  - Synthesis voices: synthesis-voices.md
-  - Time, samples, and tempo: units-and-conversions.md
-  - C++ reference: reference/index.html
+  - C++ API: reference/index.html
+  - DSP handbook:
+      - DSP mathematics: dsp-math.md
+      - Envelopes and modulation: envelopes-and-modulation.md
+      - Filters and spectral processing: filters-and-spectral-processing.md
+      - Audio effects and stereo processing: effects.md
+      - Synthesis voices: synthesis-voices.md
+  - Internals: architecture.md
 
 validation:
   links:
@@ -39,10 +51,13 @@ validation:
     unrecognized_links: warn
 
 markdown_extensions:
+  - md_in_html
+  - toc:
+      permalink: true
   - pymdownx.arithmatex:
       generic: true
   - pymdownx.highlight:
-      noclasses: true
+      css_class: highlight
   - pymdownx.snippets:
       base_path: ['@PROJECT_SOURCE_DIR@']
       check_paths: true
@@ -54,6 +69,7 @@ markdown_extensions:
 
 extra_javascript:
   - javascripts/mathjax.js
-  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js
+  - path: https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js
+    async: true
   - path: javascripts/mermaid.mjs
     type: module
