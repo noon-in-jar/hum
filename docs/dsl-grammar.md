@@ -311,3 +311,41 @@ render tone() with motif for 2s at 48kHz to "motif.wav";
 | `render tone() for 2s;` | Rendering requires an `at` clause. |
 
 The [execution specification](dsl-execution.md) defines module lookup, feedback, and scheduling behavior. Configuration keys and the built-in function catalog are specified separately.
+
+## C++ parser and AST
+
+Include `<hum/dsl/Parser.hpp>` and link `hum::dsl`. Register the source with
+`SourceManager::add_source`, then call `hum::dsl::parse(sources, source)`.
+The result owns an `ast::Program` and two diagnostic lists. Check both
+`lex_diagnostics` and `diagnostics` before using the program as valid input.
+
+Concrete node classes are defined in `<hum/dsl/ast/Nodes.hpp>` and derive
+from `ast::Node`. The program contains an optional module header and a
+source-ordered list of statements. Polymorphic children use unique ownership.
+Inspect their concrete types with `dynamic_cast`. Optional expression children
+use null pointers, and other optional fields use `std::optional`. A
+`Pipeline` retains its input, target path, and explicit arguments. A `Group`
+retains a parenthesized expression.
+
+Every node carries a half-open byte span in its original source. A node span
+includes the delimiters belonging to the node, and the program span covers
+the entire file. Tokens retain their lexer payloads, including decoded string
+values and the numeric prefix length of quantities. Keep the original
+`SourceManager` available to resolve spans with `slice` or `location`.
+
+A syntax diagnostic identifies the unexpected token and its span, or EOF for
+an incomplete form. Recovery discards the malformed top-level form and
+resumes at a top-level starter or statement boundary. A form with a missing
+brace can consume subsequent `let` statements because they can also occur
+inside the form. Recovered trees can contain later complete forms even
+when diagnostics are present.
+
+The parser limits recursive nesting and expression-tree depth to
+`parser_nesting_limit` (128). Long left-associated binary, pipeline, and
+postfix chains count toward the tree limit. Expression depth counts expression
+nodes along a path. Type nesting and sequence repeats count toward the
+recursive limit. Excess depth produces a `nesting_limit` diagnostic and
+triggers normal recovery.
+
+Parsing allocates memory and belongs on the frontend, outside the render
+thread. Name resolution, type checking, and execution are separate stages.

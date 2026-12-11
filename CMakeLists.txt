@@ -226,6 +226,7 @@ endif()
 target_sources(hum_dsl
 	PRIVATE
 		src/dsl/Lexer.cpp
+		src/dsl/Parser.cpp
 		src/dsl/SourceManager.cpp
 	PUBLIC
 	FILE_SET HEADERS
@@ -233,6 +234,9 @@ target_sources(hum_dsl
 	include
 	FILES
 	include/hum/dsl/Lexer.hpp
+	include/hum/dsl/Parser.hpp
+	include/hum/dsl/ast/Node.hpp
+	include/hum/dsl/ast/Nodes.hpp
 	include/hum/dsl/SourceManager.hpp
 )
 
