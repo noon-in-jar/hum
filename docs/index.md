@@ -10,6 +10,7 @@ Hum is a standalone C++20 library for procedural audio synthesis and processing.
 - [Filters and spectral processing](filters-and-spectral-processing.md) covers biquads, modulation, FIR, convolution, EQ, and spectrum analysis.
 - [Synthesis voices](synthesis-voices.md) covers oscillator instruments, wavetable and granular synthesis, physical models, sample playback, and noise.
 - [Time, samples, and musical tempo](units-and-conversions.md) covers Core time conversion, checked sample counts, rounding, and constant tempo.
+- [DSL grammar](dsl-grammar.md), [types and rates](dsl-types.md), and [source and lexer](dsl-lexer.md) specify the planned Hum language.
 - [Architecture](architecture.md) covers module boundaries, ownership, and audio-thread constraints.
 
 To contribute, read the [architecture and testing conventions](architecture.md#tests), then visit the [issue tracker](https://github.com/noon-in-jar/hum/issues) or [open a pull request](https://github.com/noon-in-jar/hum/pulls).

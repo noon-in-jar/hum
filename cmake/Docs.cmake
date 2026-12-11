@@ -38,6 +38,8 @@ add_custom_target(hum_docs
 	COMMAND "${CMAKE_COMMAND}" -E rm -rf "${hum_docs_content}"
 	COMMAND "${CMAKE_COMMAND}" -E copy_directory "${hum_docs_source}" "${hum_docs_content}"
 	COMMAND "${CMAKE_COMMAND}" -E copy_directory "${hum_docs_reference}" "${hum_docs_content}/reference"
+	COMMAND "${Python3_EXECUTABLE}" "${hum_docs_source}/add_reference_navigation.py"
+		"${hum_docs_content}/reference"
 	COMMAND "${Python3_EXECUTABLE}" -m mkdocs build --strict --config-file "${hum_docs_build}/mkdocs.yml"
 	COMMAND "${Python3_EXECUTABLE}" "${hum_docs_source}/check_links.py" "${hum_docs_site}"
 		https://noon-in-jar.github.io/hum/api/

@@ -11,11 +11,16 @@ exclude_docs: |
   /mrdocs.yml
   /requirements.txt
   /check_links.py
+  /add_reference_navigation.py
 
 nav:
   - Home: index.md
   - Getting started: getting-started.md
   - Architecture: architecture.md
+  - Hum DSL:
+      - Grammar: dsl-grammar.md
+      - Types and rates: dsl-types.md
+      - Source and lexer: dsl-lexer.md
   - Audio core: audio-core.md
   - DSP mathematics: dsp-math.md
   - Envelopes and modulation: envelopes-and-modulation.md
