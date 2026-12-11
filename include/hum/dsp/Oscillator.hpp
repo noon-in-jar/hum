@@ -47,7 +47,9 @@ namespace hum::dsp
     /// Select how discontinuities in saw, square and pulse are rendered.
     enum class BandLimiting
     {
+        /// Render discontinuities directly.
         naive,
+        /// Apply polynomial corrections near waveform discontinuities.
         poly_blep
     };
 
@@ -85,6 +87,9 @@ namespace hum::dsp
         [[nodiscard]] std::span<const ParameterInfo> parameters() const noexcept override;
 
         /// Render and advance one frame. Invalid frequency emits silence and holds phase.
+        /// @param hertz Signed oscillator frequency in hertz.
+        /// @param pulse_width Positive duty cycle for pulse waveforms.
+        /// @param phase_offset Lookup phase offset in cycles.
         [[nodiscard]] core::Sample next(double hertz, double pulse_width = 0.5,
                                         double phase_offset = 0.0) noexcept;
 

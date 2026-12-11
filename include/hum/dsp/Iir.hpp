@@ -13,6 +13,7 @@ namespace hum::dsp
     class Iir final : public Processor
     {
     public:
+        /// Maximum number of sections in a cascade.
         static constexpr std::size_t max_sections = 64;
 
         /// Copy one normalized section. Throws std::invalid_argument if unstable.
@@ -24,9 +25,20 @@ namespace hum::dsp
         Iir(const Iir&) = delete;
         Iir& operator=(const Iir&) = delete;
 
+        /// Allocate per-channel section state and prepare the format.
+        /// @param spec Sample rate, block capacity, and channel configuration.
+        /// @return True when the format was accepted.
         [[nodiscard]] bool prepare(core::ProcessingSpec spec) override;
+        /// Clear the filter history of every channel.
         void reset() noexcept override;
+        /// Query modulation inputs.
+        /// @return An empty span because the coefficients are fixed.
         [[nodiscard]] std::span<const ParameterInfo> parameters() const noexcept override { return {}; }
+        /// Apply the cascade to each channel in place.
+        /// @param context Timing and length of the block.
+        /// @param block Caller-owned audio to filter.
+        /// @param signals Empty span. The cascade has no signal inputs.
+        /// @return True when the block was processed.
         [[nodiscard]] bool process(core::ProcessingContext context, core::AudioView block,
                                    std::span<const SignalView> signals = {}) noexcept override;
 
@@ -45,6 +57,8 @@ namespace hum::dsp
     /// Design up to Iir::max_sections EQ bands in cascade order.
     /// Pass the result to Iir for processing and frequency_response() for inspection.
     /// Returns no value for an invalid sample rate, band, or number of bands.
+    /// @param sample_rate Frames per second.
+    /// @param bands Band designs in cascade order.
     [[nodiscard]] std::optional<std::vector<BiquadCoefficients>> design_equalizer(
         double sample_rate, std::span<const BiquadDesign> bands);
 }

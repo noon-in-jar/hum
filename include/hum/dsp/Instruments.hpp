@@ -14,12 +14,18 @@ namespace hum::dsp
     class AdditiveVoice
     {
     public:
+        /// Maximum number of additive harmonics.
         static constexpr std::size_t max_harmonics = 128;
 
         /// Copy amplitudes and reset phase. Invalid settings preserve the voice.
+        /// @param sample_rate Output frames per second.
+        /// @param amplitudes Harmonic amplitudes in ascending order, starting at the fundamental.
+        /// @return True when the voice was configured.
         [[nodiscard]] bool prepare(double sample_rate, std::span<const core::Sample> amplitudes) noexcept;
+        /// Reset the fundamental phase to zero.
         void reset() noexcept;
         /// Harmonics at or above Nyquist are omitted.
+        /// @param hertz Fundamental frequency in hertz.
         [[nodiscard]] core::Sample next(double hertz) noexcept;
 
     private:
@@ -29,6 +35,7 @@ namespace hum::dsp
         PhaseAccumulator phase_;
     };
 
+    /// Settings for one sine phase-modulation operator.
     struct FmOperator
     {
         double ratio = 1.0; ///< Positive multiple of the fundamental.
@@ -39,12 +46,18 @@ namespace hum::dsp
     class FmVoice
     {
     public:
+        /// Maximum number of parallel modulation operators.
         static constexpr std::size_t max_operators = 16;
 
         /// Copy operator settings and reset all phases. An empty bank produces a sine.
+        /// @param sample_rate Output frames per second.
+        /// @param operators Modulation settings in bank order.
+        /// @return True when the voice was configured.
         [[nodiscard]] bool prepare(double sample_rate, std::span<const FmOperator> operators) noexcept;
+        /// Reset carrier and operator phases to zero.
         void reset() noexcept;
         /// Operators at or above Nyquist are omitted and hold phase. Sidebands can alias.
+        /// @param hertz Fundamental frequency in hertz.
         [[nodiscard]] core::Sample next(double hertz) noexcept;
 
     private:
@@ -59,9 +72,21 @@ namespace hum::dsp
     class SubtractiveVoice
     {
     public:
+        /// Configure the oscillator, filter, and envelope.
+        /// @param sample_rate Output frames per second.
+        /// @param waveform Oscillator waveform.
+        /// @param filter Design of the fixed biquad.
+        /// @param envelope Gate envelope settings.
+        /// @return True when the voice was configured.
         [[nodiscard]] bool prepare(double sample_rate, Waveform waveform, BiquadDesign filter,
                                    EnvelopeSettings envelope) noexcept;
+        /// Reset the oscillator, filter history, and envelope.
         void reset() noexcept;
+        /// Render and advance one frame.
+        /// @param hertz Oscillator frequency in hertz.
+        /// @param gate Whether the envelope gate is open.
+        /// @param pulse_width Positive duty cycle for pulse waveforms.
+        /// @return The filtered, envelope-scaled sample.
         [[nodiscard]] core::Sample next(double hertz, bool gate, double pulse_width = 0.5) noexcept;
 
     private:
@@ -72,10 +97,14 @@ namespace hum::dsp
         double second_ = 0.0;
     };
 
+    /// Configuration for one filtered white-noise layer.
     struct NoiseLayer
     {
+        /// Design of the layer filter.
         BiquadDesign filter;
+        /// Linear gain applied to the filtered layer.
         core::Sample gain = 1.0f;
+        /// Initial state of the layer noise sequence.
         std::uint64_t seed = 0;
     };
 
@@ -83,12 +112,21 @@ namespace hum::dsp
     class NoiseVoice
     {
     public:
+        /// Maximum number of parallel noise layers.
         static constexpr std::size_t max_layers = 16;
 
+        /// Configure the noise layers and envelope.
+        /// @param sample_rate Output frames per second.
+        /// @param layers Filter, gain, and seed for each layer.
+        /// @param envelope Gate envelope settings.
+        /// @return True when the voice was configured.
         [[nodiscard]] bool prepare(double sample_rate, std::span<const NoiseLayer> layers,
                                    EnvelopeSettings envelope) noexcept;
         /// Reset the envelope, filters, and each layer's seeded sequence.
         void reset() noexcept;
+        /// Render and advance one frame.
+        /// @param gate Whether the envelope gate is open.
+        /// @return The envelope-scaled sum of the filtered layers.
         [[nodiscard]] core::Sample next(bool gate) noexcept;
 
     private:

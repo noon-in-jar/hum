@@ -6,9 +6,17 @@
 
 namespace hum::dsp
 {
+    /// Response selected from the state-variable filter.
     enum class StateVariableOutput
     {
-        low_pass, high_pass, band_pass, notch
+        /// Low-pass integrator output.
+        low_pass,
+        /// High-pass output.
+        high_pass,
+        /// Band-pass integrator output.
+        band_pass,
+        /// Sum of the high-pass and low-pass outputs.
+        notch,
     };
 
     /// Topology-preserving state-variable filter with independent history per channel.
@@ -21,11 +29,21 @@ namespace hum::dsp
         StateVariableFilter(const StateVariableFilter&) = delete;
         StateVariableFilter& operator=(const StateVariableFilter&) = delete;
 
+        /// Allocate per-channel history and prepare the block format.
+        /// @param spec Sample rate, block capacity, and channel configuration.
+        /// @return True when the format was accepted.
         [[nodiscard]] bool prepare(core::ProcessingSpec spec) override;
+        /// Clear all channel integrator history.
         void reset() noexcept override;
 
         /// Cutoff in hertz followed by Q. Both accept scalar, control-rate, and audio-rate signals.
+        /// @return Metadata for cutoff and Q in that order.
         [[nodiscard]] std::span<const ParameterInfo> parameters() const noexcept override;
+        /// Apply the selected response in place.
+        /// @param context Timing and length of the block.
+        /// @param block Caller-owned audio to filter.
+        /// @param signals Optional cutoff and Q signals in that order.
+        /// @return True when the block was processed.
         [[nodiscard]] bool process(core::ProcessingContext context, core::AudioView block,
                                    std::span<const SignalView> signals = {}) noexcept override;
 
