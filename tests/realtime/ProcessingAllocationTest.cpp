@@ -8,6 +8,10 @@
 #include <hum/dsp/Lfo.hpp>
 #include <hum/dsp/Modulation.hpp>
 #include <hum/dsp/Oscillator.hpp>
+#include <hum/dsp/Convolution.hpp>
+#include <hum/dsp/Iir.hpp>
+#include <hum/dsp/Spectrum.hpp>
+#include <hum/dsp/StateVariableFilter.hpp>
 #include <hum/dsp/Wavetable.hpp>
 
 #include <array>
@@ -211,5 +215,45 @@ namespace
         EXPECT_TRUE(processed);
         EXPECT_EQ(allocations, 3u);
         EXPECT_EQ(deallocations, 3u);
+    }
+
+    TEST(ProcessingAllocationTest, PreparedFiltersAndSpectrumDoNotAllocateOrFree)
+    {
+        constexpr std::size_t frames = 16;
+        constexpr ProcessingSpec spec{48000, frames, {}};
+        constexpr ProcessingContext context{48000, 0, frames};
+        constexpr std::array<Sample, 3> impulse{1, 0.5f, -0.25f};
+        std::array<Sample, frames> samples{1};
+        std::array<SpectrumBin, frames / 2 + 1> bins{};
+        const auto block = *AudioView::create(samples, {}, frames, SampleOrder::planar);
+        const auto coefficients = design_biquad(spec.sample_rate, {});
+        ASSERT_TRUE(coefficients);
+        Iir iir(*coefficients);
+        StateVariableFilter svf;
+        Convolution direct(impulse);
+        Convolution fft(impulse, 3);
+        SpectrumAnalyzer spectrum(frames);
+        const std::array<Processor*, 4> processors{&iir, &svf, &direct, &fft};
+        for (auto* processor : processors)
+            ASSERT_TRUE(processor->prepare(spec));
+
+        bool processed = true;
+        std::size_t allocations = 0;
+        std::size_t deallocations = 0;
+        {
+            AllocationProbe probe;
+            for (auto* processor : processors)
+            {
+                processor->reset();
+                processed &= processor->process(context, block);
+            }
+            processed &= spectrum.analyze(samples, bins);
+            allocations = probe.allocations;
+            deallocations = probe.deallocations;
+        }
+
+        EXPECT_TRUE(processed);
+        EXPECT_EQ(allocations, 0u);
+        EXPECT_EQ(deallocations, 0u);
     }
 }

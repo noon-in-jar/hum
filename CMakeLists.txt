@@ -147,15 +147,20 @@ hum_instrument_target(hum_dsp)
 target_sources(hum_dsp
 	PRIVATE
 		src/dsp/Automation.cpp
+		src/dsp/Biquad.cpp
+		src/dsp/Convolution.cpp
 		src/dsp/Conversions.cpp
 		src/dsp/Envelope.cpp
 		src/dsp/Fft.cpp
 		src/dsp/Gain.cpp
 		src/dsp/Generator.cpp
+		src/dsp/Iir.cpp
 		src/dsp/Lfo.cpp
 		src/dsp/Modulation.cpp
 		src/dsp/Oscillator.cpp
 		src/dsp/Resampler.cpp
+		src/dsp/Spectrum.cpp
+		src/dsp/StateVariableFilter.cpp
 		src/dsp/Wavetable.cpp
 	PUBLIC
 	FILE_SET HEADERS
@@ -163,12 +168,15 @@ target_sources(hum_dsp
 	include
 	FILES
 	include/hum/dsp/Automation.hpp
+	include/hum/dsp/Biquad.hpp
 	include/hum/dsp/Constants.hpp
+	include/hum/dsp/Convolution.hpp
 	include/hum/dsp/Conversions.hpp
 	include/hum/dsp/Envelope.hpp
 	include/hum/dsp/Fft.hpp
 	include/hum/dsp/Gain.hpp
 	include/hum/dsp/Generator.hpp
+	include/hum/dsp/Iir.hpp
 	include/hum/dsp/Interpolation.hpp
 	include/hum/dsp/Lfo.hpp
 	include/hum/dsp/Math.hpp
@@ -177,6 +185,8 @@ target_sources(hum_dsp
 	include/hum/dsp/Processor.hpp
 	include/hum/dsp/Random.hpp
 	include/hum/dsp/Resampler.hpp
+	include/hum/dsp/Spectrum.hpp
+	include/hum/dsp/StateVariableFilter.hpp
 	include/hum/dsp/Tempo.hpp
 	include/hum/dsp/Wavetable.hpp
 	include/hum/dsp/Windows.hpp

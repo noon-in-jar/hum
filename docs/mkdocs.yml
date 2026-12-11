@@ -19,6 +19,7 @@ nav:
   - Audio core: audio-core.md
   - DSP mathematics: dsp-math.md
   - Envelopes and modulation: envelopes-and-modulation.md
+  - Filters and spectral processing: filters-and-spectral-processing.md
   - Time, samples, and tempo: units-and-conversions.md
   - C++ reference: reference/index.html
 

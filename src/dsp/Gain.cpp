@@ -1,9 +1,8 @@
 #include <hum/dsp/Gain.hpp>
 
-#include <hum/core/Math.hpp>
+#include "ProcessingMath.hpp"
 
 #include <algorithm>
-#include <limits>
 
 namespace hum::dsp
 {
@@ -11,15 +10,7 @@ namespace hum::dsp
     {
         constexpr ParameterInfo gain_info[] = {{"gain", "linear", 0.0f, 4.0f, 1.0f}};
 
-        [[nodiscard]] core::Sample clean_sample(double value) noexcept
-        {
-            constexpr double normal_min = std::numeric_limits<core::Sample>::min();
-            constexpr double finite_max = std::numeric_limits<core::Sample>::max();
-
-            if (!core::is_finite(value) || (value > -normal_min && value < normal_min))
-                return 0.0f;
-            return static_cast<core::Sample>(std::clamp(value, -finite_max, finite_max));
-        }
+        using detail::clean_sample;
     }
 
     bool Gain::prepare(core::ProcessingSpec spec) noexcept
