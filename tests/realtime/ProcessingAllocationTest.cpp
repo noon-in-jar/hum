@@ -2,7 +2,10 @@
 
 #include <hum/core/AudioBuffer.hpp>
 #include <hum/dsp/Gain.hpp>
+#include <hum/dsp/Generator.hpp>
+#include <hum/dsp/Lfo.hpp>
 #include <hum/dsp/Oscillator.hpp>
+#include <hum/dsp/Wavetable.hpp>
 
 #include <array>
 #include <new>
@@ -101,6 +104,46 @@ namespace
         EXPECT_EQ(allocations, 0u);
         EXPECT_EQ(deallocations, 0u);
         EXPECT_EQ(*buffer.view().sample(0, 1), 1.0f);
+    }
+
+    TEST(ProcessingAllocationTest, GeneratorsAndControlRenderingDoNotAllocateOrFree)
+    {
+        constexpr ProcessingSpec spec{48000, 4, {}};
+        constexpr ProcessingContext context{48000, 0, 4};
+        constexpr std::array<Sample, 4> wave{0, 1, 0, -1};
+        constexpr std::array frequency{SignalView::scalar(6000)};
+        std::array<Sample, 4> samples{}, controls{};
+        const auto block = AudioView::create(samples, {}, samples.size(), SampleOrder::planar).value();
+        Generator pink(GeneratorShape::pink_noise, 7), brown(GeneratorShape::brown_noise, 7);
+        Oscillator pulse(Waveform::pulse, BandLimiting::poly_blep);
+        WavetableOscillator wavetable(Wavetable::create(wave));
+        Lfo lfo;
+        ASSERT_TRUE(pink.prepare(spec));
+        ASSERT_TRUE(brown.prepare(spec));
+        ASSERT_TRUE(pulse.prepare(spec));
+        ASSERT_TRUE(wavetable.prepare(spec));
+        ASSERT_TRUE(lfo.prepare(48000, 480, 4, 25));
+
+        std::array<bool, 5> processed{};
+        std::size_t allocations = 0;
+        std::size_t deallocations = 0;
+        {
+            AllocationProbe probe;
+            pink.reset();
+            brown.reset();
+            pulse.reset();
+            wavetable.reset();
+            lfo.reset();
+            processed = {pink.process(context, block), brown.process(context, block),
+                         pulse.process(context, block, frequency), wavetable.process(context, block, frequency),
+                         lfo.render(controls, 0).has_value()};
+            allocations = probe.allocations;
+            deallocations = probe.deallocations;
+        }
+
+        EXPECT_EQ(processed, (std::array{true, true, true, true, true}));
+        EXPECT_EQ(allocations, 0u);
+        EXPECT_EQ(deallocations, 0u);
     }
 
     TEST(ProcessingAllocationTest, DetectsDeliberateProcessorAllocations)

@@ -118,7 +118,9 @@ if(HUM_ENABLE_SANITIZERS)
 	target_link_options(hum_core INTERFACE ${hum_sanitizer_flag})
 endif()
 target_sources(hum_core
-	PRIVATE src/core/AudioBuffer.cpp src/core/Version.cpp
+	PRIVATE
+		src/core/AudioBuffer.cpp
+		src/core/Version.cpp
 	PUBLIC
 	FILE_SET HEADERS
 	BASE_DIRS
@@ -143,7 +145,15 @@ set_target_properties(hum_dsp PROPERTIES CXX_EXTENSIONS OFF EXPORT_NAME dsp)
 hum_enable_warnings(hum_dsp)
 hum_instrument_target(hum_dsp)
 target_sources(hum_dsp
-	PRIVATE src/dsp/Conversions.cpp src/dsp/Fft.cpp src/dsp/Gain.cpp src/dsp/Oscillator.cpp src/dsp/Resampler.cpp
+	PRIVATE
+		src/dsp/Conversions.cpp
+		src/dsp/Fft.cpp
+		src/dsp/Gain.cpp
+		src/dsp/Generator.cpp
+		src/dsp/Lfo.cpp
+		src/dsp/Oscillator.cpp
+		src/dsp/Resampler.cpp
+		src/dsp/Wavetable.cpp
 	PUBLIC
 	FILE_SET HEADERS
 	BASE_DIRS
@@ -153,13 +163,16 @@ target_sources(hum_dsp
 	include/hum/dsp/Conversions.hpp
 	include/hum/dsp/Fft.hpp
 	include/hum/dsp/Gain.hpp
+	include/hum/dsp/Generator.hpp
 	include/hum/dsp/Interpolation.hpp
+	include/hum/dsp/Lfo.hpp
 	include/hum/dsp/Math.hpp
 	include/hum/dsp/Oscillator.hpp
 	include/hum/dsp/Processor.hpp
 	include/hum/dsp/Random.hpp
 	include/hum/dsp/Resampler.hpp
 	include/hum/dsp/Tempo.hpp
+	include/hum/dsp/Wavetable.hpp
 	include/hum/dsp/Windows.hpp
 )
 
@@ -171,7 +184,12 @@ hum_enable_warnings(hum_io)
 hum_instrument_target(hum_io)
 target_sources(hum_io
 	PRIVATE src/io/WavWriter.cpp
-	PUBLIC FILE_SET HEADERS BASE_DIRS include FILES include/hum/io/WavWriter.hpp
+	PUBLIC
+	FILE_SET HEADERS
+	BASE_DIRS
+	include
+	FILES
+	include/hum/io/WavWriter.hpp
 )
 
 if(HUM_BUILD_TOOLS)

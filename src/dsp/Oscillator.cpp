@@ -17,6 +17,21 @@ namespace hum::dsp
             {"phase_reset", "cycles", -1.0f, 1.0f, -1.0f}
         };
 
+        [[nodiscard]] double poly_blep(double phase, double step) noexcept
+        {
+            if (phase < step)
+            {
+                const double distance = 1.0 - phase / step;
+                return -distance * distance;
+            }
+            if (phase > 1.0 - step)
+            {
+                const double distance = 1.0 - (1.0 - phase) / step;
+                return distance * distance;
+            }
+            return 0.0;
+        }
+
         [[nodiscard]] core::Sample waveform_sample(Waveform waveform, double phase, double width) noexcept
         {
             switch (waveform)
@@ -28,6 +43,29 @@ namespace hum::dsp
             case Waveform::pulse: return phase < width ? 1.0f : -1.0f;
             }
             return 0.0f;
+        }
+        [[nodiscard]] core::Sample corrected_sample(Waveform waveform, double phase,
+                                                       double width, double step) noexcept
+        {
+            const double naive = waveform_sample(waveform, phase, width);
+            if (step == 0.0 || waveform == Waveform::sine || waveform == Waveform::triangle)
+                return static_cast<core::Sample>(naive);
+
+            const double wrap_correction = poly_blep(phase, step);
+            double corrected = naive - wrap_correction;
+            double dc = 0.0;
+            if (waveform != Waveform::saw)
+            {
+                const double duty = waveform == Waveform::square ? 0.5 : width;
+                if (duty == 0.0 || duty == 1.0)
+                    return static_cast<core::Sample>(naive);
+                dc = 2.0 * duty - 1.0;
+                corrected = naive + wrap_correction - poly_blep(wrap_normalized_phase(phase - duty), step);
+            }
+
+            // Taper the discontinuous waveform's AC component in the final Nyquist interval.
+            const double amount = std::clamp((0.5 - step) / 0.1, 0.0, 1.0);
+            return static_cast<core::Sample>(std::lerp(dc, std::clamp(corrected, -1.0, 1.0), amount));
         }
     }
 
@@ -59,11 +97,15 @@ namespace hum::dsp
         return true;
     }
 
-    Oscillator::Oscillator(Waveform waveform) noexcept : waveform_(waveform) {}
+    Oscillator::Oscillator(Waveform waveform) noexcept : Oscillator(waveform, BandLimiting::naive) {}
+
+    Oscillator::Oscillator(Waveform waveform, BandLimiting band_limiting) noexcept
+        : waveform_(waveform), band_limiting_(band_limiting) {}
 
     bool Oscillator::prepare(core::ProcessingSpec spec) noexcept
     {
-        if (!spec.valid() || waveform_ < Waveform::sine || waveform_ > Waveform::pulse)
+        if (!spec.valid() || waveform_ < Waveform::sine || waveform_ > Waveform::pulse
+            || (band_limiting_ != BandLimiting::naive && band_limiting_ != BandLimiting::poly_blep))
             return false;
 
         spec_ = spec;
@@ -120,8 +162,11 @@ namespace hum::dsp
             {
                 const double duty = *width.value_at(position);
                 const double pulse_width = is_finite(duty) ? std::clamp(duty, 0.0, 1.0) : 0.5;
-                sample = waveform_sample(waveform_, phase_.phase(), pulse_width);
-                static_cast<void>(phase_.advance(hz / context.sample_rate));
+                const double increment = hz / context.sample_rate;
+                sample = band_limiting_ == BandLimiting::poly_blep
+                    ? corrected_sample(waveform_, phase_.phase(), pulse_width, std::abs(increment))
+                    : waveform_sample(waveform_, phase_.phase(), pulse_width);
+                static_cast<void>(phase_.advance(increment));
             }
 
             for (std::size_t channel = 0; channel < block.channels().count; ++channel)

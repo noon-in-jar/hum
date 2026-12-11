@@ -29,7 +29,7 @@ namespace hum::dsp
         double phase_ = 0.0;
     };
 
-    /// Basic waveform shapes with no band-limiting.
+    /// Basic waveform shapes.
     enum class Waveform
     {
         /// Sine starting at a rising zero crossing.
@@ -44,6 +44,13 @@ namespace hum::dsp
         pulse
     };
 
+    /// Select how discontinuities in saw, square and pulse are rendered.
+    enum class BandLimiting
+    {
+        naive,
+        poly_blep
+    };
+
     /// Stateful oscillator that writes the same waveform to each output channel.
     /// Each frame evaluates phase after any reset and then advances by frequency / sample rate.
     class Oscillator final : public Processor
@@ -52,6 +59,9 @@ namespace hum::dsp
         /// Select the waveform shape for this instance.
         /// @param waveform Shape used for all renders.
         explicit Oscillator(Waveform waveform = Waveform::sine) noexcept;
+
+        /// Select the waveform shape and discontinuity treatment.
+        explicit Oscillator(Waveform waveform, BandLimiting band_limiting) noexcept;
 
         /// Validate the shape and prepare the block format, starting at phase zero.
         /// @param spec Requested sample rate, block capacity, and channel configuration.
@@ -85,6 +95,7 @@ namespace hum::dsp
 
     private:
         Waveform waveform_;
+        BandLimiting band_limiting_;
         PhaseAccumulator phase_;
         std::optional<core::ProcessingSpec> spec_;
     };

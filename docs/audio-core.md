@@ -120,11 +120,79 @@ for that frame. A valid reset still takes effect before that check.
 For normalized phase `p`, sine evaluates `sin(2πp)`, triangle evaluates
 `1 - 4 * abs(p - 0.5)`, and rising saw evaluates `2p - 1`. Square is +1
 for `p < 0.5` and −1 otherwise. Pulse uses the same rule with its width
-in place of 0.5. These are basic, unfiltered waveforms. The Nyquist check
+in place of 0.5. The single-argument constructor uses these unfiltered
+waveforms. The Nyquist check
 limits the fundamental frequency. Harmonics and abrupt phase resets can
 still alias, and sampled cycle means can depend on phase and frequency.
 There is no DC correction. Floating-point rounding can accumulate over
 long renders, and sufficiently small increments can round to zero.
+
+Pass `BandLimiting::poly_blep` as the second constructor argument to smooth
+the wrap discontinuity of saw and both edges of square and pulse. The
+correction width follows the magnitude of the current phase increment, so
+signed frequency modulation and audio-rate PWM retain the same phase and
+block timing rules. Corrected samples stay in `[-1, 1]`. Between 0.4 and 0.5
+cycles per sample, the AC component fades to zero. At Nyquist, saw and
+square output zero and pulse outputs its nominal duty-cycle mean
+`2 * pulse_width - 1`. Sine, triangle, zero frequency, and the constant
+pulse endpoints keep their original behavior. PolyBLEP reduces aliasing.
+Fast modulation of pulse width or frequency and abrupt phase resets can
+still introduce aliased energy.
+
+## Noise, impulse, and constant sources
+
+Include `<hum/dsp/Generator.hpp>` and choose a `GeneratorShape`. The
+constructor accepts a seed (default 0) and finite amplitude multiplier
+(default 1). Prepare the output format before processing. Each source
+overwrites the block and sends the same value to every channel. There
+are no runtime parameters. Preparation and reset restart the seed, clear
+filter history, and rearm the impulse. The impulse emits the configured
+amplitude on the first rendered frame and zero thereafter. Empty blocks
+leave it armed. The constant source emits the amplitude on every frame.
+
+White noise uses a uniform signed SplitMix64 sequence. Pink noise runs
+the sequence through a six-pole parallel filter with direct and
+one-sample-delayed terms. Its gain is divided by an upper bound on the
+sum of the absolute impulse response, calculated from the absolute
+direct and delayed gains plus `abs(gain) / (1 - abs(pole))` for each
+branch. Brown noise uses a one-pole leaky integrator with unity DC gain
+and a corner near `sample_rate / 4096`. These normalizations bound peak
+output by the magnitude of the configured amplitude. RMS levels vary by
+color. Pink and brown approximate −3 and −6 dB per octave respectively
+over their useful bands, and flatten at very low frequencies. Filter
+frequencies scale with sample rate. Equal seeds and reset histories repeat
+on the same build regardless of how frames are partitioned into blocks.
+Filtered samples can differ slightly across floating-point implementations.
+
+## Wavetable oscillator and control-rate LFO
+
+`<hum/dsp/Wavetable.hpp>` provides `Wavetable::create`, which copies at least
+two finite samples describing one evenly spaced cycle, excluding its
+duplicate endpoint. Invalid input returns an empty pointer. Build tables
+on the control path, where allocation failure can propagate.
+`WavetableOscillator` retains shared ownership of the immutable data and
+writes identical samples to every output channel. It linearly interpolates
+between adjacent points, including from the last point back to the first.
+It accepts one optional signed frequency signal in hertz and uses the same
+frequency and phase-advance rules as `Oscillator`. Phase continues across
+blocks and frequency changes. Hosts can reset it between blocks. Table
+lookup allocates no storage. A fixed table and linear interpolation can
+alias when harmonics exceed Nyquist, especially for bright tables at high
+pitches. Choose table content appropriate to the pitch range.
+
+`<hum/dsp/Lfo.hpp>` provides `Lfo`. Pass the audio sample rate, a positive
+integer number of audio frames per control tick, the maximum ticks per
+render, and a frequency in hertz to `prepare`. The control rate is
+`audio_sample_rate / frames_per_tick`, and the frequency magnitude must
+fit within its Nyquist limit. Render one value per tick into caller-owned
+storage. The returned `SignalView` holds each value for
+`frames_per_tick` audio frames starting from the supplied frame index.
+Keep the storage alive and unchanged while a processor reads the view.
+For consecutive renders, move the first frame forward by the number of
+ticks rendered times the period. Frame labels map values to the audio
+timeline. Phase advances only by the ticks actually rendered. The
+zero-order hold produces stepped modulation, and discontinuous LFO
+waveforms can alias at the control rate.
 
 ## Numerical and real-time checks
 
