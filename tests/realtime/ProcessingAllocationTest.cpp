@@ -1,9 +1,12 @@
 #include "AllocationProbe.hpp"
 
 #include <hum/core/AudioBuffer.hpp>
+#include <hum/dsp/Automation.hpp>
+#include <hum/dsp/Envelope.hpp>
 #include <hum/dsp/Gain.hpp>
 #include <hum/dsp/Generator.hpp>
 #include <hum/dsp/Lfo.hpp>
+#include <hum/dsp/Modulation.hpp>
 #include <hum/dsp/Oscillator.hpp>
 #include <hum/dsp/Wavetable.hpp>
 
@@ -142,6 +145,49 @@ namespace
         }
 
         EXPECT_EQ(processed, (std::array{true, true, true, true, true}));
+        EXPECT_EQ(allocations, 0u);
+        EXPECT_EQ(deallocations, 0u);
+    }
+
+    TEST(ProcessingAllocationTest, EnvelopeAutomationAndModulationDoNotAllocateOrFree)
+    {
+        constexpr ProcessingSpec spec{48000, 4, {}};
+        constexpr ProcessingContext context{48000, 8, 4};
+        constexpr std::array points{Breakpoint{8, 0}, Breakpoint{11, 1}};
+        constexpr std::array routes{ModulationRoute{0, 0, 0.5f}};
+        constexpr std::array gate{SignalView::scalar(1)};
+        std::array<Sample, 4> envelope_samples{}, automation{}, smoothed{}, modulation{};
+        const auto block = AudioView::create(envelope_samples, {}, 4, SampleOrder::planar).value();
+        Envelope envelope({EnvelopeMode::adsr, EnvelopeShape::exponential, 2, 1, 0.5f, 4});
+        BreakpointCurve curve;
+        OnePoleSmoother smoother;
+        ModulationMatrix matrix;
+        AmplitudeModulation am(AmplitudeModulationMode::amplitude);
+        ASSERT_TRUE(envelope.prepare(spec));
+        ASSERT_TRUE(curve.configure(points));
+        ASSERT_TRUE(smoother.prepare(spec.sample_rate, 0.01));
+        ASSERT_TRUE(matrix.configure(routes));
+        ASSERT_TRUE(am.prepare(spec));
+
+        const auto target = SignalView::audio(automation, context.sample_position);
+        const std::array sources{SignalView::audio(smoothed, context.sample_position)};
+        const std::array am_signals{SignalView::audio(modulation, context.sample_position)};
+        std::array<Sample, 2> control{};
+        bool processed = false;
+        std::size_t allocations = 0;
+        std::size_t deallocations = 0;
+        {
+            AllocationProbe probe;
+            processed = envelope.process(context, block, gate) && curve.render(context, automation)
+                && smoother.render(context, target, smoothed)
+                && matrix.render(0, context, SignalView::scalar(0), sources, -1, 1, modulation)
+                && am.process(context, block, am_signals)
+                && convert_signal_rate(am_signals.front(), context.sample_position, 2, control).has_value();
+            allocations = probe.allocations;
+            deallocations = probe.deallocations;
+        }
+
+        EXPECT_TRUE(processed);
         EXPECT_EQ(allocations, 0u);
         EXPECT_EQ(deallocations, 0u);
     }

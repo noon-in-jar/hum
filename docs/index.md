@@ -6,6 +6,7 @@ Hum is a standalone C++20 library for procedural audio synthesis and processing.
 - [C++ API reference](reference/index.html) lists declarations extracted from Hum’s public headers.
 - [Audio core](audio-core.md) documents buffers, signal rates, and block processing.
 - [DSP mathematics](dsp-math.md) documents conversions, phase wrapping, range mapping, and their numerical contracts.
+- [Envelopes and modulation](envelopes-and-modulation.md) covers sample-accurate gates, automation, and modulation routing.
 - [Time, samples, and musical tempo](units-and-conversions.md) covers Core time conversion, checked sample counts, rounding, and constant tempo.
 - [Architecture](architecture.md) covers module boundaries, ownership, and audio-thread constraints.
 

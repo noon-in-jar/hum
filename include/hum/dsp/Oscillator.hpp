@@ -80,14 +80,15 @@ namespace hum::dsp
         /// @return Normalized phase in [0, 1).
         [[nodiscard]] double phase() const noexcept;
 
-        /// Discover the frequency, pulse width, and phase reset parameters.
+        /// Discover the frequency, pulse width, phase reset, and phase offset parameters.
         /// @return Metadata in the order expected by process.
         [[nodiscard]] std::span<const ParameterInfo> parameters() const noexcept override;
 
         /// Render into a prepared block without allocation.
         /// @param context Timing and length of the block.
         /// @param block Caller-owned output block, with any previous samples overwritten.
-        /// @param signals Optional frequency in hertz, pulse width, and phase reset in that order.
+        /// @param signals Optional frequency in hertz, pulse width, phase reset, and phase offset in cycles.
+        /// The phase offset affects waveform lookup only. Non-finite offsets are treated as zero.
         /// Signal storage must be separate from the writable block.
         /// @return True on success. Rejected blocks leave samples and phase unchanged.
         [[nodiscard]] bool process(core::ProcessingContext context, core::AudioView block,

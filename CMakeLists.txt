@@ -146,11 +146,14 @@ hum_enable_warnings(hum_dsp)
 hum_instrument_target(hum_dsp)
 target_sources(hum_dsp
 	PRIVATE
+		src/dsp/Automation.cpp
 		src/dsp/Conversions.cpp
+		src/dsp/Envelope.cpp
 		src/dsp/Fft.cpp
 		src/dsp/Gain.cpp
 		src/dsp/Generator.cpp
 		src/dsp/Lfo.cpp
+		src/dsp/Modulation.cpp
 		src/dsp/Oscillator.cpp
 		src/dsp/Resampler.cpp
 		src/dsp/Wavetable.cpp
@@ -159,14 +162,17 @@ target_sources(hum_dsp
 	BASE_DIRS
 	include
 	FILES
+	include/hum/dsp/Automation.hpp
 	include/hum/dsp/Constants.hpp
 	include/hum/dsp/Conversions.hpp
+	include/hum/dsp/Envelope.hpp
 	include/hum/dsp/Fft.hpp
 	include/hum/dsp/Gain.hpp
 	include/hum/dsp/Generator.hpp
 	include/hum/dsp/Interpolation.hpp
 	include/hum/dsp/Lfo.hpp
 	include/hum/dsp/Math.hpp
+	include/hum/dsp/Modulation.hpp
 	include/hum/dsp/Oscillator.hpp
 	include/hum/dsp/Processor.hpp
 	include/hum/dsp/Random.hpp

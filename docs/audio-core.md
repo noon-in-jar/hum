@@ -110,8 +110,9 @@ different phase, or use the phase-reset signal for resets within a block.
 | `frequency` | `0 Hz` | Signed frequencies in the closed interval `[-rate/2, rate/2]` advance phase by frequency divided by sample rate after each output frame. Zero holds phase and outputs the value at that phase. |
 | `pulse_width` | `0.5` | Pulse only. Finite values clamp to `[0, 1]`, non-finite values use the default. Width 0 is constant −1 and width 1 is constant +1. |
 | `phase_reset` | `-1` | Values in `[0, 1]` set phase before that frame's output, with 1 equivalent to 0. Other values leave phase unchanged. A held reset applies on every frame it covers. |
+| `phase_offset` | `0 cycles` | Finite offsets wrap modulo one cycle and apply to waveform lookup only. Non-finite offsets use zero. |
 
-All three parameters support scalar, control, and audio rates. The block's
+All four parameters support scalar, control, and audio rates. The block's
 absolute frame position indexes the signals. Oscillator phase continues from
 the previous block, even when the caller jumps to a new absolute position.
 A non-finite or out-of-range frequency emits zero and skips phase advance

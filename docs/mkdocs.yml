@@ -18,6 +18,7 @@ nav:
   - Architecture: architecture.md
   - Audio core: audio-core.md
   - DSP mathematics: dsp-math.md
+  - Envelopes and modulation: envelopes-and-modulation.md
   - Time, samples, and tempo: units-and-conversions.md
   - C++ reference: reference/index.html
 

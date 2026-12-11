@@ -14,7 +14,8 @@ namespace hum::dsp
         constexpr ParameterInfo oscillator_info[] = {
             {"frequency", "Hz", -max_frequency, max_frequency, 0.0f},
             {"pulse_width", "fraction", 0.0f, 1.0f, 0.5f},
-            {"phase_reset", "cycles", -1.0f, 1.0f, -1.0f}
+            {"phase_reset", "cycles", -1.0f, 1.0f, -1.0f},
+            {"phase_offset", "cycles", -max_frequency, max_frequency, 0.0f}
         };
 
         [[nodiscard]] double poly_blep(double phase, double step) noexcept
@@ -149,6 +150,8 @@ namespace hum::dsp
         const auto width = signals.size() < 2 ? SignalView::scalar(oscillator_info[1].default_value) : signals[1];
         const auto reset_value = signals.size() < 3 ? SignalView::scalar(oscillator_info[2].default_value) : signals[2];
 
+        const auto offset = signals.size() < 4 ? SignalView::scalar(0.0f) : signals[3];
+
         for (std::size_t frame = 0; frame < context.frames; ++frame)
         {
             const auto position = context.sample_position + frame;
@@ -163,9 +166,12 @@ namespace hum::dsp
                 const double duty = *width.value_at(position);
                 const double pulse_width = is_finite(duty) ? std::clamp(duty, 0.0, 1.0) : 0.5;
                 const double increment = hz / context.sample_rate;
+                const double cycles = *offset.value_at(position);
+                const double phase = is_finite(cycles) && cycles != 0.0
+                    ? wrap_normalized_phase(phase_.phase() + std::fmod(cycles, 1.0)) : phase_.phase();
                 sample = band_limiting_ == BandLimiting::poly_blep
-                    ? corrected_sample(waveform_, phase_.phase(), pulse_width, std::abs(increment))
-                    : waveform_sample(waveform_, phase_.phase(), pulse_width);
+                    ? corrected_sample(waveform_, phase, pulse_width, std::abs(increment))
+                    : waveform_sample(waveform_, phase, pulse_width);
                 static_cast<void>(phase_.advance(increment));
             }
 
