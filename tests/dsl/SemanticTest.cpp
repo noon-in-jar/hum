@@ -213,6 +213,25 @@ namespace
         EXPECT_TRUE(has(result, Kind::type_mismatch, "1Hz"));
     }
 
+    TEST_F(SemanticTest, ParsesDecimalLiteralsWithinDoubleRange)
+    {
+        const auto valid = parse(R"(
+            let frequency = 1.25e+1kHz;
+            let whole = 2.5e2samples;
+            let subnormal = 5e-324;
+            let zero = 0.000e-999;
+        )");
+        clean(dsl::analyze(sources, valid.program));
+
+        const auto invalid = parse(R"(
+            let overflow = 1e309;
+            let underflow = 1.25e-999;
+        )");
+        const auto result = dsl::analyze(sources, invalid.program);
+        EXPECT_TRUE(has(result, Kind::invalid_constant, "1e309"));
+        EXPECT_TRUE(has(result, Kind::invalid_constant, "1.25e-999"));
+    }
+
     TEST_F(SemanticTest, RanksOverloadsByEachArgumentsRateAndIsolatesCandidateTypes)
     {
         const auto input = parse(R"(

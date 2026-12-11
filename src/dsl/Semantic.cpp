@@ -7,6 +7,12 @@
 #include <iterator>
 #include <numbers>
 
+#if defined(__APPLE__)
+#include <locale.h>
+#include <stdlib.h>
+#include <xlocale.h>
+#endif
+
 namespace hum::dsl
 {
 namespace
@@ -18,6 +24,31 @@ namespace
     using T = TokenKind;
     using Node = ast::Node;
     using Expr = ast::Expression;
+
+    bool parse_decimal(std::string_view spelling, double& number)
+    {
+#if defined(__APPLE__)
+        // Apple libc++ does not provide floating-point from_chars on all supported runners.
+        const std::string terminated(spelling);
+        const auto locale = newlocale(LC_NUMERIC_MASK, "C", nullptr);
+        if (!locale)
+            return false;
+        char* end = nullptr;
+        number = strtod_l(terminated.c_str(), &end, locale);
+        freelocale(locale);
+        if (end == terminated.c_str() || end != terminated.c_str() + terminated.size()
+            || !std::isfinite(number))
+            return false;
+
+        // A nonzero significand rounded to zero is outside the double range.
+        const auto significand = spelling.substr(0, spelling.find_first_of("eE"));
+        return number != 0 || significand.find_first_of("123456789") == std::string_view::npos;
+#else
+        const auto end = spelling.data() + spelling.size();
+        const auto parsed = std::from_chars(spelling.data(), end, number);
+        return parsed.ec == std::errc{} && parsed.ptr == end;
+#endif
+    }
 
     Type scalar(K kind) { return {kind, R::plain, false, {}}; }
     Type vector(K kind) { return {kind, R::plain, true, {}}; }
@@ -671,9 +702,7 @@ namespace
                 else if (suffix == "samples") kind = K::samples;
             }
             double number = 0;
-            const auto end = spelling.data() + spelling.size();
-            const auto parsed = std::from_chars(spelling.data(), end, number);
-            if (parsed.ec != std::errc{} || parsed.ptr != end)
+            if (!parse_decimal(spelling, number))
             {
                 report(Kind::invalid_constant, token.span, "Numeric literal is outside the supported range");
                 return {};
