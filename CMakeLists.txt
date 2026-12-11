@@ -227,6 +227,7 @@ target_sources(hum_dsl
 	PRIVATE
 		src/dsl/Lexer.cpp
 		src/dsl/Parser.cpp
+		src/dsl/Semantic.cpp
 		src/dsl/SourceManager.cpp
 	PUBLIC
 	FILE_SET HEADERS
@@ -235,6 +236,7 @@ target_sources(hum_dsl
 	FILES
 	include/hum/dsl/Lexer.hpp
 	include/hum/dsl/Parser.hpp
+	include/hum/dsl/Semantic.hpp
 	include/hum/dsl/ast/Node.hpp
 	include/hum/dsl/ast/Nodes.hpp
 	include/hum/dsl/SourceManager.hpp

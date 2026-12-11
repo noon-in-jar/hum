@@ -63,3 +63,59 @@ When a scalar operator is applied to signals, check the operator on the payload 
 | `fn slow(x: Audio<Num>) -> Control<Num> { return x; }` | Error at the return expression because it requires rate demotion. |
 | A `Control<Frequency>` argument with `Frequency` and `Audio<Frequency>` overloads | Select the audio overload by promotion. |
 | `let empty: Vec<Note> = [];` | An empty `Vec<Note>`. |
+
+## C++ semantic analysis
+
+Include `<hum/dsl/Semantic.hpp>` and link `hum::dsl`. Pass
+`analyze(sources, entry.program, modules)` a successfully parsed entry
+program and an optional span of `SemanticModule` registrations. Use the
+same `SourceManager` for every program. Check both diagnostic lists from
+`parse` before analysis. Keep the ASTs alive while using the result's
+node pointers.
+
+`SemanticResult::types` maps expressions to their inferred type and
+declarations to their effective type. For example, the expression `1`
+in `let x: Audio<Num> = 1;` has type `Num`, and the binding has type
+`Audio<Num>`. `SemanticResult::symbols` records declarations reached by
+references, imports, and destination paths. A callable reference may
+list multiple visible overloads. A successful direct call or pipeline
+records its selected declaration. Results can contain partial facts
+when diagnostics are present. Diagnostics carry a category, a primary
+source span, and related spans for conflicts, cycles, and tied overloads.
+
+The host registers modules by logical dotted identifier, such as
+`library.voices`. A source module header, when present, must match the
+registered name. Paths are case-sensitive. Absolute paths, separators
+other than dots, empty components, and parent traversal are rejected.
+Import lookup has no filesystem access. Analysis visits the transitive
+imports of the entry module and rejects missing modules, cycles, and
+imported `play` or `render` commands. A module exports only its own
+`pub` declarations. Imports use the final path component as the local
+alias unless an explicit alias is supplied.
+
+A module's top-level names are visible throughout that module, with
+declaration dependency cycles rejected. Parameters and local bindings are
+visible in source order. A binding's initializer sees the surrounding
+scope before the new name is introduced. Lambda and feedback bodies have
+child scopes. Inner scopes may shadow outer names. Same-scope duplicates
+are errors, except that functions or synths of the same kind can overload
+by distinct ordered parameter types. Defaults, return types, and parameter
+names are excluded from the overload signature.
+
+Use `Fn<P1, P2, Result>` to annotate a callable value and provide
+context for a lambda. A zero-parameter callable uses `Fn<Result>`.
+Calls through callable values use positional arguments. Direct calls
+to declarations support named arguments and defaults. Automation and
+connection destinations resolve to a named synth parameter, which can
+be qualified with an import alias.
+
+Analysis runs on the frontend and allocates memory. It applies the
+dimensional and rate rules above and folds numeric literal arithmetic
+and statically known numeric bindings using finite `double` values.
+Constant checks apply where the value or vector length can be established.
+Module and declaration dependency depth is limited to 128, and an
+expression-check budget limits speculative overload work.
+The host's builtin catalog and configuration key schema are outside this
+API. Graph elaboration, dynamic value checks, frame quantization, event
+scheduling, resource budgets, and execution are preparation or runtime
+responsibilities.

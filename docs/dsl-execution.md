@@ -1,6 +1,6 @@
 # Hum DSL state and execution
 
-This is the execution contract for [version 0.1](dsl-grammar.md) and [issue #48](https://github.com/noon-in-jar/hum/issues/48). It specifies the planned language. The C++ library provides DSP primitives, and the native test suite runs selected reference cases using prepared data. Source compilation, module loading, and a DSL render engine are outside this specification milestone.
+This is the execution contract for [version 0.1](dsl-grammar.md) and [issue #48](https://github.com/noon-in-jar/hum/issues/48). It specifies the planned language. The C++ library provides DSP primitives, and the native test suite runs selected reference cases using prepared data. Source-level name resolution and type checking are available through the [semantic analysis API](dsl-types.md#c-semantic-analysis). Preparing and executing a render plan require later stages.
 
 ## Node identity and lifecycle
 

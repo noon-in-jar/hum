@@ -43,7 +43,7 @@ hum_enable_warnings(hum_dsp_tests)
 hum_instrument_target(hum_dsp_tests)
 gtest_discover_tests(hum_dsp_tests)
 
-add_executable(hum_dsl_contract_tests dsl/ContractTest.cpp dsl/LexerTest.cpp dsl/ParserTest.cpp)
+add_executable(hum_dsl_contract_tests dsl/ContractTest.cpp dsl/LexerTest.cpp dsl/ParserTest.cpp dsl/SemanticTest.cpp)
 target_link_libraries(hum_dsl_contract_tests PRIVATE hum::dsl hum::dsp GTest::gtest_main)
 set_target_properties(hum_dsl_contract_tests PROPERTIES CXX_EXTENSIONS OFF)
 hum_enable_warnings(hum_dsl_contract_tests)

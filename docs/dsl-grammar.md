@@ -348,4 +348,4 @@ recursive limit. Excess depth produces a `nesting_limit` diagnostic and
 triggers normal recovery.
 
 Parsing allocates memory and belongs on the frontend, outside the render
-thread. Name resolution, type checking, and execution are separate stages.
+thread. The [semantic analysis API](dsl-types.md#c-semantic-analysis) checks parsed programs before execution preparation.
