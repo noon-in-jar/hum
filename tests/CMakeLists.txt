@@ -43,6 +43,13 @@ hum_enable_warnings(hum_dsp_tests)
 hum_instrument_target(hum_dsp_tests)
 gtest_discover_tests(hum_dsp_tests)
 
+add_executable(hum_dsl_contract_tests dsl/ContractTest.cpp)
+target_link_libraries(hum_dsl_contract_tests PRIVATE hum::dsp GTest::gtest_main)
+set_target_properties(hum_dsl_contract_tests PROPERTIES CXX_EXTENSIONS OFF)
+hum_enable_warnings(hum_dsl_contract_tests)
+hum_instrument_target(hum_dsl_contract_tests)
+gtest_discover_tests(hum_dsl_contract_tests)
+
 add_executable(hum_realtime_tests realtime/AllocationProbe.cpp realtime/ProcessingAllocationTest.cpp)
 target_link_libraries(hum_realtime_tests PRIVATE hum::dsp GTest::gtest_main)
 set_target_properties(hum_realtime_tests PROPERTIES CXX_EXTENSIONS OFF)

@@ -310,4 +310,4 @@ render tone() with motif for 2s at 48kHz to "motif.wav";
 | `let x = 1 |> f;` | A pipeline target needs parentheses. |
 | `render tone() for 2s;` | Rendering requires an `at` clause. |
 
-The grammar leaves module lookup, configuration keys, scheduling behavior, and the built-in function catalog to their respective specifications.
+The [execution specification](dsl-execution.md) defines module lookup, feedback, and scheduling behavior. Configuration keys and the built-in function catalog are specified separately.

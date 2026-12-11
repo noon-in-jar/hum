@@ -20,6 +20,7 @@ nav:
   - Hum DSL:
       - Grammar: dsl-grammar.md
       - Types and rates: dsl-types.md
+      - State and execution: dsl-execution.md
       - Source and lexer: dsl-lexer.md
   - Audio core: audio-core.md
   - DSP mathematics: dsp-math.md

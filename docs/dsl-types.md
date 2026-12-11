@@ -1,6 +1,6 @@
 # Hum DSL types, units, and signal rates
 
-This draft defines the type contract for [issue #47](https://github.com/noon-in-jar/hum/issues/47) using the [version 0.1 grammar](dsl-grammar.md). The names below are DSL type names. The [DSP math](dsp-math.md) and [time conversion](units-and-conversions.md) references describe related C++ APIs.
+This specification defines the type contract for [issue #47](https://github.com/noon-in-jar/hum/issues/47) using the [version 0.1 grammar](dsl-grammar.md). The names below are DSL type names. The [DSP math](dsp-math.md) and [time conversion](units-and-conversions.md) references describe related C++ APIs.
 
 ## Value types
 
@@ -12,7 +12,7 @@ This draft defines the type contract for [issue #47](https://github.com/noon-in-
 | `Vec<T>` | A homogeneous ordered vector of scalar values. Length belongs to the value. Indexing uses a zero-based integral `Num` and yields `T`. Reject invalid constant indices during validation and check dynamic indices before access. |
 | `Control<T>`, `Audio<T>` | Signals carrying scalar numeric or Boolean values, or vectors of those values. |
 
-An array literal infers its element type from its elements or an expected `Vec<T>` type. Each element must match the inferred or expected scalar type. An empty array requires an expected type. Vectors are passed and indexed as values. Version 0.1 defines scalar operators. Vector arithmetic and channel conversion require explicitly declared operations.
+An array literal infers its element type from its elements or an expected `Vec<T>` type. Each element must match the inferred or expected scalar type. An empty array requires an expected type. Array elements are plain values. Building a signal with a vector payload requires a declared operation or promotion of a plain vector. Vectors are passed and indexed as values. Version 0.1 defines scalar operators. Vector arithmetic and channel conversion require explicitly declared operations.
 
 ## Units
 
@@ -26,7 +26,7 @@ An array literal infers its element type from its elements or an expected `Vec<T
 | `beat` | `Beats` | Quarter-note beats |
 | `samples` | `Samples` | Whole sample frames |
 
-Unit spellings in one row normalize to the same type. Absolute sample counts used for scheduling or delay must be nonnegative and fit the engine's frame count. Operations that produce `Samples` must produce a whole number of frames. Validate finite literals and reject a nonfinite result during constant evaluation.
+Unit spellings in one row normalize to the same type. Absolute sample counts used for scheduling or delay must be nonnegative and fit the engine's frame count. Operations that produce `Samples` must produce a whole number of frames. Signed sample offsets may be used in arithmetic. Reject division or remainder by zero during constant evaluation. Validate finite literals and reject a nonfinite result during constant evaluation.
 
 - Unary `+` and `-` preserve numeric type. Unary `!` requires `Bool`.
 - Addition and subtraction require matching numeric types and return that type. Adding dB values corresponds to composing amplitude gains.
@@ -38,21 +38,22 @@ Unit spellings in one row normalize to the same type. Absolute sample counts use
 
 A plain value is available at initialization. A control signal updates once per configured control tick. An audio signal delivers one value per sample frame. The first control tick occurs at frame zero, then ticks recur at integer multiples of the configured frames per tick across block boundaries.
 
-When a scalar operator is applied to signals, check the operator on the payload types and return the result at the highest input rate. Promote plain values by broadcasting them. Promote control values to audio by holding each control value until the next control tick. Apply the same promotions when binding an argument or assigning to an annotated type. Demotion from audio to control or from a signal to a plain value requires an explicit operation. No automatic payload conversion accompanies rate promotion.
+When a scalar operator is applied to signals, check the operator on the payload types and return the result at the highest input rate. Promote plain values by broadcasting them. Promote control values to audio by holding each control value until the next control tick. Apply the same promotions when binding an argument or assigning to an annotated type. Demotion from audio to control or from a signal to a plain value requires an explicit operation. No automatic payload conversion accompanies rate promotion. All control signals in a prepared plan share one positive integer tick interval. Logical operators on signals operate on the current payloads. Graph nodes follow the [execution schedule](dsl-execution.md) regardless of the Boolean result.
 
 ## Inference and calls
 
 - A binding without an annotation takes the initializer type. An annotation supplies an expected type and allows rate promotion. Function parameters declare their types. A parameter default must match its parameter under the same promotion rules. A function without a return annotation infers its type from its final return expression. An annotation supplies an expected return type. Recursive return-type inference is unsupported.
 - A lambda obtains parameter types from an expected callable signature and infers its result from the body. An untyped lambda without a signature supplying all parameter types is an error. Empty lambdas can infer their result without a parameter context.
 - Bind positional arguments in order before named arguments. A name must match a parameter and each parameter can be bound once. Fill omitted parameters from defaults. A candidate is viable when every required parameter is bound and each supplied argument matches or promotes to the parameter type.
-- Where a callable offers multiple signatures, rank each supplied argument's match by the number of rate steps required. An exact match costs zero. Select a candidate only if it is no worse on every supplied argument and better on at least one compared with every other viable candidate. A single viable candidate wins directly. Equal or incomparable matches are ambiguous. Defaults and return types do not break ties. Unit normalization carries no cost and dimensional conversions are explicit.
-- A synth's output expects `Audio<Num>` or `Audio<Vec<Num>>`. For scheduled operations, event positions and durations use `Beats`, `Time`, or `Samples` as accepted by the scheduling context. Sequence tempo expects `Tempo`, note events expect `Note`, chords expect `Vec<Note>`, event velocity expects `Num`, and the render `at` clause expects a positive finite `Frequency`. Resolve context-dependent conversions and validate configuration before processing.
+- An empty array or untyped lambda is checked in each candidate parameter context. Where a callable offers multiple signatures, rank each supplied argument's match by the number of rate steps required. An exact match costs zero. Select a candidate only if it is no worse on every supplied argument and better on at least one compared with every other viable candidate. A single viable candidate wins directly. Equal or incomparable matches are ambiguous. Defaults and return types do not break ties. Unit normalization carries no cost and dimensional conversions are explicit. Contextually typed plain arguments are exact matches at the plain rate.
+- A synth's output expects `Audio<Num>` or `Audio<Vec<Num>>`. For scheduled operations, event positions and durations use `Beats`, `Time`, or `Samples` under the [event conversion and validation rules](dsl-execution.md). Sequence tempo expects `Tempo`, note events expect `Note`, chords expect `Vec<Note>`, event velocity expects `Num`, and the render `at` clause expects a positive finite `Frequency`. Resolve context-dependent conversions and validate configuration before processing.
 
 ## Examples
 
 | Source or operand types | Expected result |
 | --- | --- |
 | `let pitch: Frequency = 1kHz + 250Hz;` | `Frequency`, 1250 Hz. |
+| Explicit amplitude conversion of `-6dB` | `Num`, approximately 0.5011872336. |
 | `let length: Time = 250ms + 0.75s;` | `Time`, 1 second. |
 | `let level: Level = -6dB + 3dB;` | `Level`, −3 dB. |
 | `let wrong = 440Hz + 250ms;` | Error at the addition, whose operands have different types. |
