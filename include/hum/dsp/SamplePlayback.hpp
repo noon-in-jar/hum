@@ -14,9 +14,10 @@ namespace hum::dsp
     class SampleClip
     {
     public:
-        /// Copy nonempty finite PCM on the control path. Invalid input returns null.
+        /// Copy nonempty finite PCM on the control path.
         /// @param sample_rate Native frames per second.
         /// @param samples Mono PCM frames to copy.
+        /// @return The immutable clip, or null for invalid input.
         [[nodiscard]] static std::shared_ptr<const SampleClip> create(
             double sample_rate, std::span<const core::Sample> samples);
 

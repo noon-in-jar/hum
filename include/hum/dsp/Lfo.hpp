@@ -25,12 +25,13 @@ namespace hum::dsp
         /// Reset phase to zero.
         void reset() noexcept;
 
-        /// Write one sample per tick and return a held control signal on the audio timeline.
+        /// Write one sample per tick.
         /// Keep the caller-owned values alive and unchanged while the returned view is in use.
         /// The first frame labels the first tick. Phase advances only by the ticks rendered.
         /// Failure leaves both phase and output unchanged.
         /// @param values Caller-owned destination with one sample per requested tick.
         /// @param first_audio_frame Absolute frame of the first tick.
+        /// @return A held control signal backed by values, or no value on failure.
         [[nodiscard]] std::optional<SignalView> render(std::span<core::Sample> values,
                                                        core::SampleCount first_audio_frame) noexcept;
 

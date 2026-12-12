@@ -109,7 +109,7 @@ Build the optional programs to render a 440 Hz sine or compare five oscillator s
 
 ## Build and preview the documentation
 
-The documentation build uses Python 3.9 or newer, [Mr.Docs release 2026.9.4](https://github.com/cppalliance/mrdocs/releases/tag/2026.9.4), and the Python tools pinned in `docs/requirements.txt`. Extract the Mr.Docs distribution for your platform and add its `bin` directory to `PATH`. Keep the bundled headers and templates alongside the executable. If needed, pass `-DHUM_MRDOCS_EXECUTABLE=/path/to/bin/mrdocs` to CMake.
+The documentation build uses Python 3.9 or newer, [Mr.Docs release 2026.9.4](https://github.com/cppalliance/mrdocs/releases/tag/2026.9.4) or newer, and the Python tools pinned in `docs/requirements.txt`. Extract the Mr.Docs distribution for your platform and add its `bin` directory to `PATH`. Keep the bundled headers and templates alongside the executable. If needed, pass `-DHUM_MRDOCS_EXECUTABLE=/path/to/bin/mrdocs` to CMake.
 
 Run these commands from the repository root on Linux or macOS with Clang available on `PATH` for header extraction.
 

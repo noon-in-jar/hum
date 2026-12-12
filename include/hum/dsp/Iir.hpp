@@ -56,7 +56,7 @@ namespace hum::dsp
 
     /// Design up to Iir::max_sections EQ bands in cascade order.
     /// Pass the result to Iir for processing and frequency_response() for inspection.
-    /// Returns no value for an invalid sample rate, band, or number of bands.
+    /// @return The section coefficients, or no value for an invalid sample rate, band, or number of bands.
     /// @param sample_rate Frames per second.
     /// @param bands Band designs in cascade order.
     [[nodiscard]] std::optional<std::vector<BiquadCoefficients>> design_equalizer(

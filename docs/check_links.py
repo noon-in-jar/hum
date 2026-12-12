@@ -27,7 +27,8 @@ class Page(HTMLParser):
 
 def check(root, site_url):
     site = urlsplit(site_url)
-    pages = {path: Page(path) for path in sorted(root.rglob("*.html"))}
+    files = {path for path in root.rglob("*") if path.is_file()}
+    pages = {path: Page(path) for path in sorted(files) if path.suffix == ".html"}
     if root / "index.html" not in pages or root / "reference/index.html" not in pages:
         sys.exit("Expected both the documentation landing page and C++ reference")
 
@@ -44,9 +45,9 @@ def check(root, site_url):
             target_path = normpath(decoded_path)
             if target_path == site.path.rstrip("/") or target_path.startswith(site.path):
                 destination = root / target_path[len(site.path):]
-                if decoded_path.endswith("/") or destination.is_dir():
+                if decoded_path.endswith("/") or destination / "index.html" in files:
                     destination /= "index.html"
-                if destination.is_file() and (
+                if destination in files and (
                     not target.fragment
                     or destination not in pages
                     or unquote(target.fragment) in pages[destination].anchors

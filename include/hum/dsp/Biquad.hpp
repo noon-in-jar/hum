@@ -55,14 +55,15 @@ namespace hum::dsp
     };
 
     /// Design a normalized section. Finite parameters are clamped to the supported ranges.
-    /// Returns no value for an invalid rate, type, or non-finite parameter.
+    /// @return The normalized section, or no value for an invalid rate, type, or non-finite parameter.
     /// @param sample_rate Frames per second.
     /// @param design Response shape, frequency, Q, and gain.
     [[nodiscard]] std::optional<BiquadCoefficients> design_biquad(
         double sample_rate, BiquadDesign design) noexcept;
 
     /// Evaluate the complex response of a cascade (empty means unity).
-    /// Returns no value for invalid sections, rate, frequency outside [0, Nyquist],
+    /// @return The complex response, or no value for invalid sections, an invalid rate,
+    /// a frequency outside [0, Nyquist],
     /// or a response that exceeds the representable range.
     /// @param sections Normalized sections in cascade order.
     /// @param sample_rate Frames per second.

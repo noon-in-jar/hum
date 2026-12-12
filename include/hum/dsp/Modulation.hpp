@@ -101,6 +101,7 @@ namespace hum::dsp
     /// @param first_frame Absolute frame of the first output sample.
     /// @param period Audio frames between output samples.
     /// @param output Caller-owned storage with one element per output value.
+    /// @return A view of the converted output, or no value if conversion fails.
     [[nodiscard]] std::optional<SignalView> convert_signal_rate(
         SignalView input, core::SampleCount first_frame, core::SampleCount period,
         std::span<core::Sample> output) noexcept;

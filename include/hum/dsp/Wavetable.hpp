@@ -12,8 +12,9 @@ namespace hum::dsp
     {
     public:
         /// Copy at least two finite samples on the control path.
-        /// Returns null for invalid samples and can throw on allocation failure.
+        /// Can throw on allocation failure.
         /// @param samples A period of samples excluding the duplicate endpoint.
+        /// @return The immutable table, or null for invalid samples.
         [[nodiscard]] static std::shared_ptr<const Wavetable> create(std::span<const core::Sample> samples);
 
         /// Linearly interpolate at a phase in cycles, wrapping across the last sample.
@@ -34,8 +35,9 @@ namespace hum::dsp
         static constexpr std::size_t max_table_size = 65536;
 
         /// Prepare a power-of-two period of 2 to max_table_size samples in [-1, 1].
-        /// Returns null for invalid input. This control-path call can allocate.
+        /// This control-path call can allocate.
         /// @param samples A power-of-two period of samples excluding the duplicate endpoint.
+        /// @return The prepared table, or null for invalid input.
         [[nodiscard]] static std::shared_ptr<const BandLimitedWavetable> create(
             std::span<const core::Sample> samples);
 
@@ -64,6 +66,7 @@ namespace hum::dsp
         explicit WavetableOscillator(std::shared_ptr<const Wavetable> table) noexcept;
 
         /// Construct an oscillator that selects levels according to its render frequency.
+        /// @param table Shared table of frequency-dependent levels retained by the oscillator.
         [[nodiscard]] static WavetableOscillator band_limited(
             std::shared_ptr<const BandLimitedWavetable> table) noexcept;
 

@@ -6,9 +6,13 @@ execute_process(
 	RESULT_VARIABLE hum_mrdocs_status
 	OUTPUT_VARIABLE hum_mrdocs_version
 )
+set(hum_mrdocs_minimum "2026.9.4")
 if(NOT hum_mrdocs_status STREQUAL "0"
-	OR NOT hum_mrdocs_version MATCHES "Release: 2026\\.9\\.4[\r\n]")
-	message(FATAL_ERROR "Hum documentation requires Mr.Docs release 2026.9.4")
+	OR NOT hum_mrdocs_version MATCHES "Release: ([0-9]+\\.[0-9]+\\.[0-9]+)([\r\n]|$)")
+	message(FATAL_ERROR "Could not determine the Mr.Docs release from ${HUM_MRDOCS_EXECUTABLE}")
+endif()
+if(CMAKE_MATCH_1 VERSION_LESS hum_mrdocs_minimum)
+	message(FATAL_ERROR "Hum documentation requires Mr.Docs release ${hum_mrdocs_minimum} or newer (found ${CMAKE_MATCH_1})")
 endif()
 
 set(hum_docs_source "${PROJECT_SOURCE_DIR}/docs")

@@ -200,26 +200,25 @@ img, svg { max-width: 100%; }
 
 .home-hero {
   padding: clamp(1.3rem, 4vw, 3rem);
-  border: 1px solid #30343D;
+  border: 1px solid var(--hum-border);
   border-radius: .9rem;
-  color: #F2F4F7;
-  background: #101216;
+  color: var(--hum-text);
+  background: var(--hum-surface);
 }
 .home-hero h1 { font-size: clamp(2rem, 4vw, 4rem); }
 .home-hero h1 .headerlink { display: none; }
-.home-hero p { max-width: 60ch; color: #D7DCE4; }
+.home-hero p { max-width: 60ch; color: var(--hum-muted); }
 .hero-waveform { display: block; width: 100%; height: auto; margin-block-start: 1.65rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.5rem; }
 .hero-actions a {
   padding: .55rem .85rem;
-  border: 1px solid #A1A7B3;
+  border: 1px solid var(--hum-muted);
   border-radius: .4rem;
-  color: #F2F4F7;
+  color: var(--hum-text);
   font-weight: 650;
   text-decoration: none;
 }
-.hero-actions a:first-child { color: #101216; border-color: #B6F36B; background: #B6F36B; }
-.home-hero :focus-visible { outline-color: #B6F36B; }
+.hero-actions a:first-child { color: var(--hum-accent-on); border-color: var(--hum-accent); background: var(--hum-accent); }
 .home-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

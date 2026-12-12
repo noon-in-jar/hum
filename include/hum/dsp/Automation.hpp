@@ -22,6 +22,7 @@ namespace hum::dsp
         /// Exponential endpoints must be nonzero and have the same sign.
         /// Equal positions are allowed and step to the end value at that position.
         /// @param shape Interpolation between endpoint values.
+        /// @return The ramp, or no value for invalid endpoints or shape.
         [[nodiscard]] static std::optional<Ramp> create(core::SampleCount first, core::SampleCount last,
                                                         core::Sample start, core::Sample end,
                                                         RampShape shape = RampShape::linear) noexcept;
